@@ -1,0 +1,160 @@
+/*
+    Geração de imagem: 
+    Pixeis brancos - Espaço (ASCII 32); 
+    Pixeis pretos: # (ASCII 35)
+
+    Funções obrigatórias:
+    1. Pedir nome do ficheiro Check
+    2. Interpretar primitivas:
+        <largura> <altura> # dimensao da imagem (largura, altura) Check
+        p <x> <y> # ponto nas coordenadas (x, y) Check
+        r <x1> <y1> <x2> <y2> # retangulo com vertices em (x1, y1) e (x2, y2) Check
+        l <x1> <y1> <x2> <y2> # linha reta entre (x1, y1) e (x2, y2) Check
+    3. Guardar o resultado das primitvas num array Check
+    4. Guardar esse array em um ficheiro ASCII. Check
+
+    Funções Extra:
+    1. Permitir comentários
+    2. Poligono com os veritices indicados. Chamar varias vezes a função de linhas retas.
+    3. Copia conteudo de um ficheiro com uma imagem para coordenadas (x,y), este ficheiro é um ja antes criado pelo programa.
+
+    Extras:
+    Ignorar virgulas
+    Não usar multiplicação, divisão ou resto.
+
+    Notes:
+    
+    Desenho do tamanho como funciona:
+
+                |
+                |
+    Width (X)   |
+                |
+                |________________
+                    Length (Y)
+
+    Fazer a linha é só usar o algoritmo do prof (Ta na pagina final do pdf)
+    https://stackoverflow.com/questions/46760031/multiplication-as-repeated-addition-based-on-another-function Multiplicação com soma
+
+*/
+#include <stdio.h>
+#include <stdlib.h>
+
+int mul(int x, int y){
+    int res = 0;
+    for(int i = 0; i < y; i++){ //ciclo bge aqui
+        res += x;
+    }
+    return res;
+}
+
+int sizeImage(int length, int width){
+    length = mul(length, width); 
+    return length; 
+}
+
+char* createImage(int size){
+    char *image = malloc(size * sizeof(char)); // Alocar memória para a imagem (Como é char pode ser só o valor direto numa variavel no assembly)
+    for(int i = 0; i < size; i++){ // bge aqui
+        image[i] = ' '; // ASCCII 32 Inicializar todos os pixels como brancos depois são substituidos com cada pitura preta EZ
+    }
+    return image;
+}
+
+void p(char *image, int x, int y, int length, int width){
+    if(x < 0 || x >= length || y < 0 || y >= width) return;
+    y = mul(y, length);
+    int Pixel = y + x; // Calcular a posição do pixel no array
+    image[Pixel] = '#'; // ASCCII 35 
+    return;
+}
+
+void r(char *image, int x1, int y1, int x2, int y2, int length, int width){
+    l(image, x1, y1, x2, y1, length, width); // SUP
+    l(image, x1, y2, x2, y2, length, width); // BAIXO
+    l(image, x2, y1, x2, y2, length, width); // DIREITA
+    l(image, x1, y1, x1, y2, length, width); // ESQUERDA
+    return;
+}
+
+void l(char *image, int x1, int y1, int x2, int y2, int length, int width){
+    int sx, sy;
+    int dx = x2 - x1; 
+    if (dx < 0) {  //bgt aqui
+        dx = -dx; 
+        sx = -1; //Xor aqui
+    }
+    else {
+        sx = 1;
+    }
+    int dy = y2 - y1; 
+    if (dy < 0) {  //bgt aqui
+        dy = -dy; 
+        sy = -1; //Xor aqui
+    }
+    else {
+        sy = 1;
+    }
+
+    dy = -dy;
+    int e = dx + dy;
+
+    while(1){ // jalr loop
+        p(image, x1, y1, length, width);
+        if (x1 == x2 && y1 == y2) break;
+
+        int e2;
+        e2 = e << 1;
+
+        if (e2 >= dy){ //blt aqui
+            e += dy;
+            x1 += sx;
+        }
+
+        if (e2 <= dx) //bgt aqui
+        {
+            e += dx;
+            y1 += sy;
+        }
+    }
+
+    return;
+}
+
+void saveImage(char *image, char *filename, int size){
+    FILE *file = fopen(filename, "w");
+    if (file == NULL) { // beq zero aqui
+        printf("Erro ao abrir o ficheiro.\n");
+        return;
+    }
+    for(int i = 0; i < size; i++){ // bge aqui
+        fprintf(file, "%c", image[i]); // Escrever cada pixel no ficheiro
+    }
+    fclose(file);
+    return;
+}
+
+
+
+int main(){
+    char filename[100];
+    int length, width;
+    printf("Digite o nome do ficheiro: \n");
+    scanf("%s", filename);
+    printf("Digite a largura da imagem: \n");
+    scanf("%d", &length);
+    printf("Digite a altura da imagem: \n");
+    scanf("%d", &width);
+
+    int size = sizeImage(length, width);
+    char *image = createImage(size);
+
+    saveImage(image, filename, size);
+    return 0;
+}
+
+
+
+
+
+// Este trabalho foi integralmente realizado pelos alunos Miguel Viegas e Rodrigo Mata sem recurso a ferramentas de inteligência artificial
