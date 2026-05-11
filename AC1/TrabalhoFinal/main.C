@@ -15,7 +15,7 @@
 
     Funções Extra:
     1. Permitir comentários
-    2. Poligono com os veritices indicados. Chamar varias vezes a função de linhas retas.
+    2. Poligono com os veritices indicados. Chamar varias vezes a função de linhas retas. Check
     3. Copia conteudo de um ficheiro com uma imagem para coordenadas (x,y), este ficheiro é um ja antes criado pelo programa.
 
     Extras:
@@ -35,6 +35,7 @@
 
     Fazer a linha é só usar o algoritmo do prof (Ta na pagina final do pdf)
     https://stackoverflow.com/questions/46760031/multiplication-as-repeated-addition-based-on-another-function Multiplicação com soma
+    https://stackoverflow.com/questions/20222873/using-pointers-as-counters-in-c-language
 
 */
 #include <stdio.h>
@@ -55,13 +56,33 @@ int mod(int x, int y){
     return x;
 }
 
+int charToInt(char *line, int *i)
+{
+    int res = 0;
+    
+    while (line[*i] == ' ') //bne ASSCII 32
+    {
+        (*i)++;
+    }
+
+    if (line[*i] < '0' || line[*i] > '9') return -1; //bge ASCII 48 ble ASCII 57
+
+    while (line[*i] >= '0' && line[*i] <= '9') // blt ASCII 48 bgt ASCII 57
+    {
+        res = mul(res, 10) + (line[*i] - '0'); // Esta cena foi feita numa aula copiar o codigo de assembly de la
+        (*i)++;
+    }
+
+    return res;
+}
+
 int sizeImage(int length, int width){
     length = mul(length, width); 
     return length; 
 }
 
 char* createImage(int size){
-    char *image = malloc(size * sizeof(char)); // Alocar memória para a imagem (Como é char pode ser só o valor direto numa variavel no assembly)
+    char *image = malloc(mul(size, sizeof(char))); // Alocar memória para a imagem (Como é char pode ser só o valor direto numa variavel no assembly)
     for(int i = 0; i < size; i++){ // bge aqui
         image[i] = ' '; // ASCCII 32 Inicializar todos os pixels como brancos depois são substituidos com cada pitura preta EZ
     }
@@ -80,7 +101,7 @@ void l(char *image, int x1, int y1, int x2, int y2, int length, int width){
     int sx = 0, sy = 0;
     int dx = x2 - x1; 
     if (dx < 0) {  //bgt aqui
-        dx = -dx; //Xor aqui
+        dx = -dx; 
         sx = -1; 
     }
     else if (dx > 0){ // ble
@@ -88,14 +109,14 @@ void l(char *image, int x1, int y1, int x2, int y2, int length, int width){
     }
     int dy = y2 - y1; 
     if (dy < 0) {  //bgt aqui
-        dy = -dy; //Xor aqui
+        dy = -dy; 
         sy = -1; 
     }
     else if (dy > 0){ //ble 
         sy = 1;
     }
 
-    dy = -dy; //Xor aqui
+    dy = -dy; 
     int e = dx + dy;
 
     while(1){ // jalr loop
@@ -159,17 +180,114 @@ void saveImage(char *image, char *filename, int size, int width){
 
 
 int main(){
-    char filename[100];
-    int length, width;
+    char filename[100], line[100];
+    int length, width, j, x, y, x2, y2, count, *xn, *yn, vert, ok, run=1;
     printf("Digite o nome do ficheiro: \n");
     scanf("%s", filename);
-    printf("Digite a largura da imagem: \n");
-    scanf("%d", &length);
-    printf("Digite a altura da imagem: \n");
-    scanf("%d", &width);
+    printf('Digite o comprimento e largura da imagem, ex: "x y": \n');
+    scanf("%d %d", &length, &width);
 
     int size = sizeImage(length, width);  // jal aqui
     char *image = createImage(size);  // jal aqui
+    
+    printf("Selecione um comando (somente insira o numero): \n");
+    printf("p x y \n");
+    printf("r x1 y1 x2 y2 \n");
+    printf("l x1 y1 x2 y2 \n");
+    printf("z x1 y1 ... xn yn \n");
+    printf("f x y file \n");
+    printf("# Comentario\n");
+    printf("1 - Sair\n");
+
+    while (run) {
+        fgets(line, 100, stdin);
+        x=0, y=0, x2=0, y2=0, count=1;
+
+        switch (line[0])
+        {
+        case 'p':
+            x = charToInt(line, &count);
+            y = charToInt(line, &count);
+            if (x==-1 || y==-1) //beq -1
+            {
+                printf("Erro: Função p inválida\n");
+                break; 
+            }
+            p(image, x, y, length, width);
+            break;
+        case 'r':
+            x = charToInt(line, &count);
+            y = charToInt(line, &count);
+            x2 = charToInt(line, &count);
+            y2 = charToInt(line, &count);
+            if (x==-1 || y==-1 || x2==-1 || y2==-1) //beq -1
+            {
+                printf("Erro: Função r inválida\n");
+                break; 
+            }
+            r(image, x, y, x2, y2, length, width);
+            break;
+        
+        case 'l':
+            x = charToInt(line, &count);
+            y = charToInt(line, &count);
+            x2 = charToInt(line, &count);
+            y2 = charToInt(line, &count);
+            if (x==-1 || y==-1 || x2==-1 || y2==-1) //beq -1
+            {
+                printf("Erro: Função l inválida\n");
+                break; 
+            }
+            l(image, x, y, x2, y2, length, width);
+            break;
+        
+        case 'z':
+            printf("Insira o nº de vértices\n");
+            scanf("%d", &vert);
+            xn = malloc(mul(vert, sizeof(int)));
+            yn = malloc(mul(vert, sizeof(int)));
+
+            ok = 1;
+
+            for (int i = 0; i < vert; i++) // bge
+            {
+                xn[i] = charToInt(line, &count);
+                yn[i] = charToInt(line, &count);
+                
+                if (xn[i]==-1 || yn[i]==-1) //beq -1
+                {
+                    printf("Erro: Função z inválida\n");
+                    ok = 0;
+                    break; 
+                }
+            }
+            if (line[count] != '\0' && line[count] != '\n') {
+                ok = 0; 
+            }
+            if(ok){
+                z(image, xn, yn, vert, length, width);
+            }
+            free(xn);
+            free(yn);
+            break;
+        
+        case 'f':
+
+            break;
+        
+        case '#':
+
+            break;
+        
+        case '1':
+            run == 0;
+            break;
+
+        default:
+            printf("Comando Inválido\n");
+            break;
+        }
+    }
 
     saveImage(image, filename, size, width);  // jal aqui
     return 0;
