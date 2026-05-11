@@ -1,0 +1,4 @@
+1.
+Entrada(1), Entrada(2), Entrada(3), F(), F(), G(), G(), Saida(), Saida()
+
+Fazer a 3.2 em casa

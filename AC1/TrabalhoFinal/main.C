@@ -70,20 +70,20 @@ char* createImage(int size){
 
 void p(char *image, int x, int y, int length, int width){
     if(x < 0 || x >= length || y < 0 || y >= width) return; // bge, blt, bge, blt aqui
-    y = mul(y, length);
+    y = mul(y, length); // jal aqui
     int Pixel = y + x; // Calcular a posição do pixel no array
     image[Pixel] = '#'; // ASCCII 35 
     return;
 }
 
 void l(char *image, int x1, int y1, int x2, int y2, int length, int width){
-    int sx, sy;
+    int sx = 0, sy = 0;
     int dx = x2 - x1; 
     if (dx < 0) {  //bgt aqui
         dx = -dx; //Xor aqui
         sx = -1; 
     }
-    else {
+    else if (dx > 0){ // ble
         sx = 1;
     }
     int dy = y2 - y1; 
@@ -91,7 +91,7 @@ void l(char *image, int x1, int y1, int x2, int y2, int length, int width){
         dy = -dy; //Xor aqui
         sy = -1; 
     }
-    else {
+    else if (dy > 0){ //ble 
         sy = 1;
     }
 
@@ -99,7 +99,7 @@ void l(char *image, int x1, int y1, int x2, int y2, int length, int width){
     int e = dx + dy;
 
     while(1){ // jalr loop
-        p(image, x1, y1, length, width);
+        p(image, x1, y1, length, width); // jal aqui
         if (x1 == x2 && y1 == y2) break; //bnq aqui
 
         int e2;
@@ -128,6 +128,16 @@ void r(char *image, int x1, int y1, int x2, int y2, int length, int width){
     return;
 }
 
+void z(char *image, int *xn, int *yn, int vertices, int length, int width)
+{
+    for (int i=0; i < vertices-1; i++) //bgt aq
+    {
+        l(image, xn[i], yn[i], xn[i+1], yn[i+1], length, width); // jal aqui
+    }
+    l(image, xn[vertices-1], yn[vertices-1], xn[0], yn[0], length, width); // jal aqui
+    return;
+}
+
 void saveImage(char *image, char *filename, int size, int width){
     FILE *file = fopen(filename, "w");
     int module;
@@ -136,8 +146,8 @@ void saveImage(char *image, char *filename, int size, int width){
         return;
     }
     for(int i = 0; i < size; i++){ // bge aqui
-        fprintf(file, "%c", image[i]); // Escrever cada pixel no ficheiro
-        module = mod(i + 1, width); // Modulo para verificar se é necessário adicionar uma nova linha
+        fprintf(file, "%c", image[i]); 
+        module = mod(i + 1, width);  // jal aqui
         if (module == 0){ // bnq zero aqui
             fprintf(file, "\n");
         }
@@ -158,10 +168,10 @@ int main(){
     printf("Digite a altura da imagem: \n");
     scanf("%d", &width);
 
-    int size = sizeImage(length, width);
-    char *image = createImage(size);
+    int size = sizeImage(length, width);  // jal aqui
+    char *image = createImage(size);  // jal aqui
 
-    saveImage(image, filename, size, width);
+    saveImage(image, filename, size, width);  // jal aqui
     return 0;
 }
 
