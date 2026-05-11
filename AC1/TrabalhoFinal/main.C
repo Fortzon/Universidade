@@ -28,10 +28,10 @@
 
                 |
                 |
-    Width (X)   |
+    Width (Y)   |
                 |
                 |________________
-                    Length (Y)
+                    Length (X)
 
     Fazer a linha é só usar o algoritmo do prof (Ta na pagina final do pdf)
     https://stackoverflow.com/questions/46760031/multiplication-as-repeated-addition-based-on-another-function Multiplicação com soma
@@ -48,6 +48,13 @@ int mul(int x, int y){
     return res;
 }
 
+int mod(int x, int y){
+    while(x >= y){ //blt aqui
+        x -= y;
+    }
+    return x;
+}
+
 int sizeImage(int length, int width){
     length = mul(length, width); 
     return length; 
@@ -62,18 +69,10 @@ char* createImage(int size){
 }
 
 void p(char *image, int x, int y, int length, int width){
-    if(x < 0 || x >= length || y < 0 || y >= width) return;
+    if(x < 0 || x >= length || y < 0 || y >= width) return; // bge, blt, bge, blt aqui
     y = mul(y, length);
     int Pixel = y + x; // Calcular a posição do pixel no array
     image[Pixel] = '#'; // ASCCII 35 
-    return;
-}
-
-void r(char *image, int x1, int y1, int x2, int y2, int length, int width){
-    l(image, x1, y1, x2, y1, length, width); // SUP
-    l(image, x1, y2, x2, y2, length, width); // BAIXO
-    l(image, x2, y1, x2, y2, length, width); // DIREITA
-    l(image, x1, y1, x1, y2, length, width); // ESQUERDA
     return;
 }
 
@@ -81,27 +80,27 @@ void l(char *image, int x1, int y1, int x2, int y2, int length, int width){
     int sx, sy;
     int dx = x2 - x1; 
     if (dx < 0) {  //bgt aqui
-        dx = -dx; 
-        sx = -1; //Xor aqui
+        dx = -dx; //Xor aqui
+        sx = -1; 
     }
     else {
         sx = 1;
     }
     int dy = y2 - y1; 
     if (dy < 0) {  //bgt aqui
-        dy = -dy; 
-        sy = -1; //Xor aqui
+        dy = -dy; //Xor aqui
+        sy = -1; 
     }
     else {
         sy = 1;
     }
 
-    dy = -dy;
+    dy = -dy; //Xor aqui
     int e = dx + dy;
 
     while(1){ // jalr loop
         p(image, x1, y1, length, width);
-        if (x1 == x2 && y1 == y2) break;
+        if (x1 == x2 && y1 == y2) break; //bnq aqui
 
         int e2;
         e2 = e << 1;
@@ -121,14 +120,27 @@ void l(char *image, int x1, int y1, int x2, int y2, int length, int width){
     return;
 }
 
-void saveImage(char *image, char *filename, int size){
+void r(char *image, int x1, int y1, int x2, int y2, int length, int width){
+    l(image, x1, y1, x2, y1, length, width); // SUP
+    l(image, x1, y2, x2, y2, length, width); // BAIXO
+    l(image, x2, y1, x2, y2, length, width); // DIREITA
+    l(image, x1, y1, x1, y2, length, width); // ESQUERDA
+    return;
+}
+
+void saveImage(char *image, char *filename, int size, int width){
     FILE *file = fopen(filename, "w");
-    if (file == NULL) { // beq zero aqui
+    int module;
+    if (file == NULL) { // bnq zero aqui
         printf("Erro ao abrir o ficheiro.\n");
         return;
     }
     for(int i = 0; i < size; i++){ // bge aqui
         fprintf(file, "%c", image[i]); // Escrever cada pixel no ficheiro
+        module = mod(i + 1, width); // Modulo para verificar se é necessário adicionar uma nova linha
+        if (module == 0){ // bnq zero aqui
+            fprintf(file, "\n");
+        }
     }
     fclose(file);
     return;
@@ -149,7 +161,7 @@ int main(){
     int size = sizeImage(length, width);
     char *image = createImage(size);
 
-    saveImage(image, filename, size);
+    saveImage(image, filename, size, width);
     return 0;
 }
 
