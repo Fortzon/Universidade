@@ -12,11 +12,12 @@
         l <x1> <y1> <x2> <y2> # linha reta entre (x1, y1) e (x2, y2) Check
     3. Guardar o resultado das primitvas num array Check
     4. Guardar esse array em um ficheiro ASCII. Check
+    5. Main Check
 
     Funções Extra:
-    1. Permitir comentários
+    1. Permitir comentários Check
     2. Poligono com os veritices indicados. Chamar varias vezes a função de linhas retas. Check
-    3. Copia conteudo de um ficheiro com uma imagem para coordenadas (x,y), este ficheiro é um ja antes criado pelo programa.
+    3. Copia conteudo de um ficheiro com uma imagem para coordenadas (x,y), este ficheiro é um ja antes criado pelo programa. Check
 
     Extras:
     Ignorar virgulas
@@ -159,7 +160,39 @@ void z(char *image, int *xn, int *yn, int vertices, int length, int width)
     return;
 }
 
-void saveImage(char *image, char *filename, int size, int width){
+void f(char *image, int x, int y, char *filename, int length, int width)
+{
+    FILE *file = fopen(filename, "r");
+
+    if (file == NULL) { // beq zero
+        printf("Erro ao abrir o ficheiro\n");
+        return;
+    }
+
+    int fileX = 0;
+    int fileY = 0;
+    char c;
+
+    while((c=fgetc(file)) != EOF) // jalr loop quebra com beq
+    {
+        if(c == '\n') // bne asci 10
+        {
+            fileY++;
+            fileX=0;
+        }
+        else{
+            if(c == '#') // bne asci 35
+            {
+                p(image, x+fileX, y+fileY, length, width);
+            }
+            fileX++;
+        }
+    }
+
+    fclose(file);
+}
+
+void saveImage(char *image, char *filename, int size, int length){
     FILE *file = fopen(filename, "w");
     int module;
     if (file == NULL) { // bnq zero aqui
@@ -168,7 +201,7 @@ void saveImage(char *image, char *filename, int size, int width){
     }
     for(int i = 0; i < size; i++){ // bge aqui
         fprintf(file, "%c", image[i]); 
-        module = mod(i + 1, width);  // jal aqui
+        module = mod(i + 1, length);  // jal aqui
         if (module == 0){ // bnq zero aqui
             fprintf(file, "\n");
         }
@@ -184,8 +217,9 @@ int main(){
     int length, width, j, x, y, x2, y2, count, *xn, *yn, vert, ok, run=1;
     printf("Digite o nome do ficheiro: \n");
     scanf("%s", filename);
-    printf('Digite o comprimento e largura da imagem, ex: "x y": \n');
+    printf("Digite o comprimento e largura da imagem, ex: \"x y\": \n");
     scanf("%d %d", &length, &width);
+    getchar();
 
     int size = sizeImage(length, width);  // jal aqui
     char *image = createImage(size);  // jal aqui
@@ -208,7 +242,11 @@ int main(){
         case 'p':
             x = charToInt(line, &count);
             y = charToInt(line, &count);
-            if (x==-1 || y==-1) //beq -1
+            while (line[count] == ' ') // bne ASCII 32
+            {
+                count++;
+            }
+            if (x==-1 || y==-1 || (line[count] != '\0' && line[count] != '\n')) //beq -1
             {
                 printf("Erro: Função p inválida\n");
                 break; 
@@ -220,7 +258,11 @@ int main(){
             y = charToInt(line, &count);
             x2 = charToInt(line, &count);
             y2 = charToInt(line, &count);
-            if (x==-1 || y==-1 || x2==-1 || y2==-1) //beq -1
+            while (line[count] == ' ') // bne ASCII 32
+            {
+                count++;
+            }
+            if (x==-1 || y==-1 || x2==-1 || y2==-1 || (line[count] != '\0' && line[count] != '\n')) //beq -1
             {
                 printf("Erro: Função r inválida\n");
                 break; 
@@ -233,7 +275,11 @@ int main(){
             y = charToInt(line, &count);
             x2 = charToInt(line, &count);
             y2 = charToInt(line, &count);
-            if (x==-1 || y==-1 || x2==-1 || y2==-1) //beq -1
+            while (line[count] == ' ') // bne ASCII 32
+            {
+                count++;
+            }
+            if (x==-1 || y==-1 || x2==-1 || y2==-1 || (line[count] != '\0' && line[count] != '\n')) //beq -1
             {
                 printf("Erro: Função l inválida\n");
                 break; 
@@ -243,7 +289,8 @@ int main(){
         
         case 'z':
             printf("Insira o nº de vértices\n");
-            scanf("%d", &vert);
+            scanf("%d", &vert);    
+            getchar();
             xn = malloc(mul(vert, sizeof(int)));
             yn = malloc(mul(vert, sizeof(int)));
 
@@ -272,7 +319,34 @@ int main(){
             break;
         
         case 'f':
+            x = charToInt(line, &count);
+            y = charToInt(line, &count);
+            if (x == -1 || y == -1)
+            {
+                printf("Erro: Função f inválida\n");
+                break;
+            }
+            while (line[count] == ' ') // bne ASCII 32
+            {
+                count++;
+            }
 
+            char filename2[100];
+            int count2=0;
+            while (line[count] != '\n' && line[count] != '\0')
+            {
+                filename2[count2] = line[count];
+                count2++; count++;
+            }
+            filename2[count2] = '\0';
+
+            if (filename2[0] == '\0')
+            {
+                printf("Erro: Nome do ficheiro inválido\n");
+                break;
+            }
+
+            f(image, x, y, filename2, length, width);
             break;
         
         case '#':
@@ -280,7 +354,7 @@ int main(){
             break;
         
         case '1':
-            run == 0;
+            run = 0;
             break;
 
         default:
@@ -289,7 +363,8 @@ int main(){
         }
     }
 
-    saveImage(image, filename, size, width);  // jal aqui
+    saveImage(image, filename, size, length);  // jal aqui
+    free(image);
     return 0;
 }
 
