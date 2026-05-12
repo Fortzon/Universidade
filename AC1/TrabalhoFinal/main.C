@@ -51,6 +51,7 @@ int mul(int x, int y){
 }
 
 int mod(int x, int y){
+    if (y == 0) return 0;
     while(x >= y){ //blt aqui
         x -= y;
     }
@@ -61,7 +62,7 @@ int charToInt(char *line, int *i)
 {
     int res = 0;
     
-    while (line[*i] == ' ') //bne ASSCII 32
+    while (line[*i] == ' ' || line[*i] == ',') //bne ASSCII 32 e 44
     {
         (*i)++;
     }
@@ -213,28 +214,44 @@ void saveImage(char *image, char *filename, int size, int length){
 
 
 int main(){
-    char filename[100], line[100];
-    int length, width, j, x, y, x2, y2, count, *xn, *yn, vert, ok, run=1;
+    char filename[100], line[1000];
+    int length=0, width=0, x, y, x2, y2, count;
     printf("Digite o nome do ficheiro: \n");
     scanf("%s", filename);
-    printf("Digite o comprimento e largura da imagem, ex: \"x y\": \n");
-    scanf("%d %d", &length, &width);
-    getchar();
+    FILE *fileMyVG = fopen(filename, "r");
+    if(fileMyVG == NULL)
+    {
+        printf("Erro: Não foi possivel abrir o ficheiro %s\n", filename);
+        fclose(fileMyVG);
+        return 1;
+    }
+
+    if(fgets(line, sizeof(line), fileMyVG))
+    {
+        int index = 0;
+        length = charToInt(line, &index);
+        width = charToInt(line, &index);
+    }
+
+    if(length <= 0 || width <= 0)
+    {
+        printf("Dimensões da imagem inválidas.\n");
+        fclose(fileMyVG);
+        return 1;
+    }
 
     int size = sizeImage(length, width);  // jal aqui
     char *image = createImage(size);  // jal aqui
-    
-    printf("Selecione um comando (somente insira o numero): \n");
-    printf("p x y \n");
-    printf("r x1 y1 x2 y2 \n");
-    printf("l x1 y1 x2 y2 \n");
-    printf("z x1 y1 ... xn yn \n");
-    printf("f x y file \n");
-    printf("# Comentario\n");
-    printf("1 - Sair\n");
 
-    while (run) {
-        fgets(line, 100, stdin);
+    if(image == NULL)
+    {
+        printf("Erro de memória\n");
+        free(image);
+        fclose(fileMyVG);
+        return 1;
+    }
+
+    while (fgets(line, sizeof(line), fileMyVG)) {
         x=0, y=0, x2=0, y2=0, count=1;
 
         switch (line[0])
@@ -242,11 +259,11 @@ int main(){
         case 'p':
             x = charToInt(line, &count);
             y = charToInt(line, &count);
-            while (line[count] == ' ') // bne ASCII 32
+            while (line[count] == ' ' || line[count] == ',') // bne ASCII 32
             {
                 count++;
             }
-            if (x==-1 || y==-1 || (line[count] != '\0' && line[count] != '\n')) //beq -1
+            if (x==-1 || y==-1 || (line[count] != '\0' && line[count] != '\n' && line[count] != '#')) //beq -1
             {
                 printf("Erro: Função p inválida\n");
                 break; 
@@ -258,11 +275,11 @@ int main(){
             y = charToInt(line, &count);
             x2 = charToInt(line, &count);
             y2 = charToInt(line, &count);
-            while (line[count] == ' ') // bne ASCII 32
+            while (line[count] == ' ' || line[count] == ',') // bne ASCII 32
             {
                 count++;
             }
-            if (x==-1 || y==-1 || x2==-1 || y2==-1 || (line[count] != '\0' && line[count] != '\n')) //beq -1
+            if (x==-1 || y==-1 || x2==-1 || y2==-1 || (line[count] != '\0' && line[count] != '\n' && line[count] != '#')) //beq -1
             {
                 printf("Erro: Função r inválida\n");
                 break; 
@@ -275,11 +292,11 @@ int main(){
             y = charToInt(line, &count);
             x2 = charToInt(line, &count);
             y2 = charToInt(line, &count);
-            while (line[count] == ' ') // bne ASCII 32
+            while (line[count] == ' ' || line[count] == ',') // bne ASCII 32
             {
                 count++;
             }
-            if (x==-1 || y==-1 || x2==-1 || y2==-1 || (line[count] != '\0' && line[count] != '\n')) //beq -1
+            if (x==-1 || y==-1 || x2==-1 || y2==-1 || (line[count] != '\0' && line[count] != '\n' && line[count] != '#')) //beq -1
             {
                 printf("Erro: Função l inválida\n");
                 break; 
@@ -288,34 +305,37 @@ int main(){
             break;
         
         case 'z':
-            printf("Insira o nº de vértices\n");
-            scanf("%d", &vert);    
-            getchar();
-            xn = malloc(mul(vert, sizeof(int)));
-            yn = malloc(mul(vert, sizeof(int)));
+            int xn[100], yn[100], vert=0;
 
-            ok = 1;
-
-            for (int i = 0; i < vert; i++) // bge
+            while (vert < 100) // bge
             {
-                xn[i] = charToInt(line, &count);
-                yn[i] = charToInt(line, &count);
-                
-                if (xn[i]==-1 || yn[i]==-1) //beq -1
+                int valX = charToInt(line, &count);
+                int valY = charToInt(line, &count);
+                if (valX==-1 || valY==-1) //bne -1
                 {
-                    printf("Erro: Função z inválida\n");
-                    ok = 0;
+                    if(valX != valY)
+                    {
+                        printf("Erro de coordenadas incompletas\n");
+                        vert--;
+                    }
                     break; 
                 }
+                xn[vert] = valX;
+                yn[vert] = valY;
+                vert++;
             }
-            if (line[count] != '\0' && line[count] != '\n') {
-                ok = 0; 
+            while (line[count] == ' ' || line[count] == ',') // bne ASCII 32
+            {
+                count++;
             }
-            if(ok){
+            if (line[count] != '\0' && line[count] != '\n' && line[count] != '#') //beq zero, ASCI 10
+            {
+                printf("Erro: Função z inválida\n");
+                break; 
+            }
+            if(vert >= 3){
                 z(image, xn, yn, vert, length, width);
             }
-            free(xn);
-            free(yn);
             break;
         
         case 'f':
@@ -326,14 +346,14 @@ int main(){
                 printf("Erro: Função f inválida\n");
                 break;
             }
-            while (line[count] == ' ') // bne ASCII 32
+            while (line[count] == ' ' || line[count] == ',') // bne ASCII 32
             {
                 count++;
             }
 
             char filename2[100];
             int count2=0;
-            while (line[count] != '\n' && line[count] != '\0')
+            while (line[count] != '\n' && line[count] != '\0' && line[count]!= ' ' && line[count] != '#')
             {
                 filename2[count2] = line[count];
                 count2++; count++;
@@ -345,16 +365,20 @@ int main(){
                 printf("Erro: Nome do ficheiro inválido\n");
                 break;
             }
+            while (line[count] == ' ' || line[count] == ',') // bne ASCII 32
+            {
+                count++;
+            }
+            if (line[count] != '\0' && line[count] != '\n' && line[count] != '#') //beq zero, ASCI 10
+            {
+                printf("Erro: Função f inválida\n");
+                break; 
+            }
 
             f(image, x, y, filename2, length, width);
             break;
         
         case '#':
-
-            break;
-        
-        case '1':
-            run = 0;
             break;
 
         default:
@@ -363,8 +387,9 @@ int main(){
         }
     }
 
-    saveImage(image, filename, size, length);  // jal aqui
+    saveImage(image, "resultado.txt", size, length);  // jal aqui
     free(image);
+    fclose(fileMyVG);
     return 0;
 }
 
