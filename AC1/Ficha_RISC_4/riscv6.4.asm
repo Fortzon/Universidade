@@ -17,14 +17,13 @@ addi s1, zero, 1
 mv s0, a0
 mv a0, t0
 for:
-bge t1, a1, end_for
-lw a1, 4(s0)
+bge s1, a1, end_for
+addi s0, s0, 4
+lw a1, 0(s0)
 jal ra, max
 addi s1, s1, 1
-addi s0, s0, 4
 jal zero, for
 end_for:
-mv a0, t0
 lw ra, 0(sp)
 lw s0, 4(sp)
 lw s1, 8(sp)
