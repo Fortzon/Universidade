@@ -140,15 +140,212 @@ add t3, t0, t2
 addi t4, zero, 35
 sb t4, 0(t3)
 lw ra, 0(sp)
+lw a0, 4(sp)
+lw a1, 8(sp)
+lw a2, 12(sp)
 addi sp, sp, 16
 
 end_p:
 jalr zero, 0(ra)
 
 ############ l ############
+l:
+addi sp, sp, -48
+sw s0, 0(sp)
+sw s1, 4(sp)
+sw s2, 8(sp)
+sw s3, 12(sp)
+sw s4, 16(sp)
+sw s5, 20(sp)
+sw ra, 24(sp)
 
+add s0, zero, zero
+add s1, zero, zero
+sub s2, a3, a1
+bge s2, zero, else_changeSign_dx
+sub s2, zero, s2
+addi s0, zero, -1
+jal zero, end_changeSign_dx
+else_changeSign_dx:
+ble s2, zero, end_changeSign_dx
+addi s0, zero, 1
+end_changeSign_dx:
+
+sub s3, a4, a2
+bge s3, zero, else_changeSign_dy
+sub s3, zero, s3
+addi s1, zero, -1
+jal zero, end_changeSign_dy
+else_changeSign_dy:
+ble s3, zero, end_changeSign_dy
+addi s1, zero, 1
+end_changeSign_dy:
+sub s3, zero, s3
+
+add s4, s2, s3
+while_l:
+sw a0, 28(sp)
+sw a1, 32(sp)
+sw a2, 36(sp)
+sw a3, 40(sp)
+sw a4, 44(sp)
+
+mv a3, a5
+mv a4, a6
+jal ra, p
+lw a0, 28(sp)
+lw a1, 32(sp)
+lw a2, 36(sp)
+lw a3, 40(sp)
+lw a4, 44(sp)
+
+bne a1, a3, no_break_l
+bne a2, a4, no_break_l
+jal zero, while_end_l
+no_break_l:
+
+slli s5, s4, 1
+
+blt s5, s3, skip_if_dy
+add s4, s4, s3
+add a1, a1, s0
+skip_if_dy:
+
+bgt s5, s2, skip_if_dx
+add s4, s4, s2
+add a2, a2, s1
+skip_if_dx:
+jal zero, while_l
+while_end_l:
+
+lw s0, 0(sp)
+lw s1, 4(sp)
+lw s2, 8(sp)
+lw s3, 12(sp)
+lw s4, 16(sp)
+lw s5, 20(sp)
+lw ra, 24(sp)
+addi sp, sp, 48
+
+jalr zero, 0(ra)
 
 ############ r ############
+r:
+addi sp, sp, -32
+sw a0, 0(sp)
+sw a1, 4(sp)
+sw a2, 8(sp)
+sw a3, 12(sp)
+sw a4, 16(sp)
+sw a5, 20(sp)
+sw a6, 24(sp)
+sw ra, 28(sp)
 
+lw a4, 8(sp)
+jal ra, l
+
+lw a0, 0(sp)
+lw a1, 4(sp)
+lw a2, 16(sp)
+lw a3, 12(sp)
+lw a4, 16(sp)
+lw a5, 20(sp)
+lw a6, 24(sp)
+jal ra, l
+
+lw a0, 0(sp)
+lw a1, 12(sp)
+lw a2, 8(sp)
+lw a3, 12(sp)
+lw a4, 16(sp)
+lw a5, 20(sp)
+lw a6, 24(sp)
+jal ra, l
+
+lw a0, 0(sp)
+lw a1, 4(sp)
+lw a2, 8(sp)
+lw a3, 4(sp)
+lw a4, 16(sp)
+lw a5, 20(sp)
+lw a6, 24(sp)
+jal ra, l
+
+
+lw a0, 0(sp)
+lw a1, 4(sp)
+lw a2, 8(sp)
+lw a3, 12(sp)
+lw a4, 16(sp)
+lw a5, 20(sp)
+lw a6, 24(sp)
+lw ra, 28(sp)
+addi sp, sp, 32
+jalr zero, 0(ra)
 
 ############ z ############
+addi sp, sp, -32
+
+sw a0, 0(sp)
+sw a1, 4(sp)
+sw a2, 8(sp)
+sw a3, 12(sp)
+sw a4, 16(sp)
+sw a5, 20(sp)
+sw ra, 24(sp)
+sw s0, 28(sp)
+
+add s0, zero, zero
+addi t0, a3, -1
+
+for_z:
+lw t0, 12(sp)
+addi t0, t0, -1
+bge s0, t0, end_for_z
+lw t1, 4(sp)
+lw t2, 8(sp)
+lw a1, 0(t1)
+lw a2, 0(t2)
+lw a3, 4(t1)
+lw a4, 4(t2)
+lw a0, 0(sp)
+lw a5, 16(sp)
+lw a6, 20(sp)
+jal ra, l
+lw a1, 4(sp)
+lw a2, 8(sp)
+addi a1, a1, 4
+addi a2, a2, 4
+addi s0, s0, 1
+sw a1, 4(sp)
+sw a2, 8(sp)
+jal zero, for_z
+end_for_z:
+
+slli t3, s0, 2
+sub t1, t1, t3
+sub t2, t2, t3
+lw a0, 0(sp)
+lw a3, 4(sp)
+lw a4, 8(sp)
+lw a3, 0(t1)
+lw a4, 0(t2)
+lw a5, 16(sp)
+lw a6, 20(sp)
+jal ra, l
+
+lw a0, 0(sp)
+lw a1, 4(sp)
+lw a2, 8(sp)
+lw a3, 12(sp)
+lw a4, 16(sp)
+lw a5, 20(sp)
+lw ra, 24(sp)
+lw s0, 28(sp)
+addi sp, sp, 32
+jalr zero, 0(ra)
+
+############ f ############
+
+
+############ main ############
