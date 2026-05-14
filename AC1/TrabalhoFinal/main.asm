@@ -1,5 +1,21 @@
+# Fontes:
+# https://github.com/TheThirdOne/rars/wiki/Environment-Calls
+# https://stackoverflow.com/questions/76295871/reading-an-rgb-formatted-file-into-a-buffer-in-riscv-32-bit-assembly
 
 
+.data 
+error_file_open: .string "Erro ao abrir o ficheiro\n"
+insert_file_name: .string "Digite o nome do ficheiro: \n"
+error_dimensions: .string "Dimensões da imagem inválidas.\n"
+error_memory: .string "Erro de memória\n"
+error_invalid_function: .string "Erro: Função inválida\n"
+error_coordinates_incomplete: .string "Erro de coordenadas incompletas\n"
+error_invalid_file_name: .string "Erro: Nome do ficheiro inválido\n"
+error_invalid_command: .string "Erro: Comando Inválido\n"
+
+buffer: .byte 0
+
+.text
 
 ############ Multiplicação ############
 mul:
@@ -346,6 +362,111 @@ addi sp, sp, 32
 jalr zero, 0(ra)
 
 ############ f ############
+f:
+
+addi sp, sp, -52
+sw a0, 0(sp)
+sw a1, 4(sp)
+sw a2, 8(sp)
+sw a3, 12(sp)
+sw a4, 16(sp)
+sw a5, 20(sp)
+sw s0, 24(sp)
+sw s1, 28(sp)
+sw s2, 32(sp)
+sw s3, 36(sp)
+sw ra, 40(sp)
+
+addi s0, zero, 1
+addi s1, zero, 10
+addi s2, zero, 35
+
+mv a0, a3
+add a1, zero, zero      # flag de ler
+addi a7, zero, 1024     # Id de abrir ficheiro
+ecall
+mv s3, a0
+
+blt a0, zero, error_read_f
+
+add t0, zero, zero
+add t1, zero, zero
+
+while_read_f:
+mv a0, s3
+la a1, buffer      # endereço buffer
+addi a2, zero, 1   # Lê 1 char/byte
+addi a7, zero, 63  # Id de ler com buffer (é tipo 1 array)
+ecall
+
+bne a0, s0, eof
+la t2, buffer
+lb t3, 0(t2)
+
+bne t3, s1, else_read_f
+addi t1, t1, 1
+add t0, zero, zero
+jal zero, while_read_f
+else_read_f:
+bne t3, s2, end_if_cardinal_read_F
+lw a1, 4(sp)
+lw a2, 8(sp)
+add a1, a1, t0
+add a2, a2, t1
+sw t0, 44(sp)
+sw t1, 48(sp)
+
+jal ra, p
+
+lw a0, 0(sp)
+lw a1, 4(sp)
+lw a2, 8(sp)
+lw a3, 12(sp)
+lw a4, 16(sp)
+lw a5, 20(sp)
+lw t0, 44(sp)
+lw t1, 48(sp)
+
+end_if_cardinal_read_F:
+addi t0, t0, 1
+
+jal zero, while_read_f
+
+error_read_f:
+
+la a0, error_file_open
+add a1, zero, zero    # flag de erro
+addi a7, zero, 55     # Id de mensagem
+ecall
+
+jal zero, end_f
+
+eof:  
+mv a0, s3
+addi a7, zero, 57       # Id de fechar ficheiro
+ecall
+
+end_f:
+lw a0, 0(sp)
+lw a1, 4(sp)
+lw a2, 8(sp)
+lw a3, 12(sp)
+lw a4, 16(sp)
+lw a5, 20(sp)
+lw s0, 24(sp)
+lw s1, 28(sp)
+lw s2, 32(sp)
+lw s3, 36(sp)
+lw ra, 40(sp)
+lw t0, 44(sp)
+lw t1, 48(sp)
+addi sp, sp, 52
+
+jalr zero, 0(ra)
+
+############ saveImage ############
+
 
 
 ############ main ############
+

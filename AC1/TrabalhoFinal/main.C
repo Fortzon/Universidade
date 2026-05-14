@@ -221,7 +221,7 @@ int main(){
     FILE *fileMyVG = fopen(filename, "r");
     if(fileMyVG == NULL)
     {
-        printf("Erro: Não foi possivel abrir o ficheiro %s\n", filename);
+        printf("Erro ao abrir o ficheiro\n");
         fclose(fileMyVG);
         return 1;
     }
@@ -265,7 +265,7 @@ int main(){
             }
             if (x==-1 || y==-1 || (line[count] != '\0' && line[count] != '\n' && line[count] != '#')) //beq -1
             {
-                printf("Erro: Função p inválida\n");
+                printf("Erro: Função inválida\n");
                 break; 
             }
             p(image, x, y, length, width);
@@ -281,7 +281,7 @@ int main(){
             }
             if (x==-1 || y==-1 || x2==-1 || y2==-1 || (line[count] != '\0' && line[count] != '\n' && line[count] != '#')) //beq -1
             {
-                printf("Erro: Função r inválida\n");
+                printf("Erro: Função inválida\n");
                 break; 
             }
             r(image, x, y, x2, y2, length, width);
@@ -298,7 +298,7 @@ int main(){
             }
             if (x==-1 || y==-1 || x2==-1 || y2==-1 || (line[count] != '\0' && line[count] != '\n' && line[count] != '#')) //beq -1
             {
-                printf("Erro: Função l inválida\n");
+                printf("Erro: Função inválida\n");
                 break; 
             }
             l(image, x, y, x2, y2, length, width);
@@ -330,7 +330,7 @@ int main(){
             }
             if (line[count] != '\0' && line[count] != '\n' && line[count] != '#') //beq zero, ASCI 10
             {
-                printf("Erro: Função z inválida\n");
+                printf("Erro: Função inválida\n");
                 break; 
             }
             if(vert >= 3){
@@ -343,7 +343,7 @@ int main(){
             y = charToInt(line, &count);
             if (x == -1 || y == -1)
             {
-                printf("Erro: Função f inválida\n");
+                printf("Erro: Função inválida\n");
                 break;
             }
             while (line[count] == ' ' || line[count] == ',') // bne ASCII 32
@@ -371,7 +371,7 @@ int main(){
             }
             if (line[count] != '\0' && line[count] != '\n' && line[count] != '#') //beq zero, ASCI 10
             {
-                printf("Erro: Função f inválida\n");
+                printf("Erro: Função inválida\n");
                 break; 
             }
 
