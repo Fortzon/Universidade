@@ -387,7 +387,7 @@ addi a7, zero, 1024     # Id de abrir ficheiro
 ecall
 mv s3, a0
 
-blt a0, zero, error_read_f
+beq a0, zero, error_read_f
 
 add t0, zero, zero
 add t1, zero, zero
@@ -441,7 +441,7 @@ ecall
 
 jal zero, end_f
 
-eof:  
+eof_f:  
 mv a0, s3
 addi a7, zero, 57       # Id de fechar ficheiro
 ecall
@@ -465,8 +465,99 @@ addi sp, sp, 52
 jalr zero, 0(ra)
 
 ############ saveImage ############
+saveImage:
+addi sp, sp, -36
+sw a0, 0(sp)
+sw a1, 4(sp)
+sw a2, 8(sp)
+sw a3, 12(sp)
+sw s0, 16(sp)
+sw s1, 20(sp)
+sw s2, 24(sp)
+sw s3, 28(sp)
+sw ra, 32(sp)
 
+mv s0, a0
+add s1, zero, zero
 
+add a1, zero, zero      # flag de ler
+addi a7, zero, 1024     # Id de abrir ficheiro
+ecall
+mv s2, a0
+
+beq a0, zero, error_read_saveImage
+
+for_saveImage:
+lw a2, 8(sp)
+bge s1, a2, eof_saveImage
+
+add t0, s0, s1
+lb t1, 0(t0)
+la a1, buffer        # buffer
+sb t1, 0(a1)
+
+mv a0, s0
+addi a2, zero, 1      # Lê 1 char/byte
+addi a7, zero, 64     # Id de escrever no ficheiro
+ecall
+lw a0, 0(sp)
+lw a1, 4(sp)
+lw a2, 8(sp)
+lw a3, 12(sp)
+
+addi a0, s1, 1
+mv a1, a3
+jal ra, mod
+bne a0, zero, not_if_modzero
+
+lw a0, 0(sp)
+addi t1, zero, 10 # \n
+la, a1, buffer        # buffer
+sb t1, 0(a1)
+addi a2, zero, 1024   
+addi a7, zero, 64     # Id de escrever no ficheiro
+ecall
+lw a0, 0(sp)
+lw a1, 4(sp)
+lw a2, 8(sp)
+
+not_if_modzero:
+addi s1, s1, 1
+
+lw a0, 0(sp)
+lw a1, 4(sp)
+lw a2, 8(sp)
+lw a3, 12(sp)
+
+jal zero, for_saveImage
+
+error_read_saveImage:
+
+la a0, error_file_open
+add a1, zero, zero    # flag de erro
+addi a7, zero, 55     # Id de mensagem
+ecall
+
+jal zero, end_saveImage
+
+eof_saveImage:  
+mv a0, s2
+addi a7, zero, 57       # Id de fechar ficheiro
+ecall
+
+end_saveImage:
+lw a0, 0(sp)
+lw a1, 4(sp)
+lw a2, 8(sp)
+lw a3, 12(sp)
+lw s0, 16(sp)
+lw s1, 20(sp)
+lw s2, 24(sp)
+lw s3, 28(sp)
+lw ra, 32(sp)
+addi sp, sp, 32
+
+jalr zero, 0(ra)
 
 ############ main ############
 
