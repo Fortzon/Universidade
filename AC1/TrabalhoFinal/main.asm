@@ -10,12 +10,577 @@ error_dimensions: .string "Dimensões da imagem inválidas.\n"
 error_memory: .string "Erro de memória\n"
 error_invalid_function: .string "Erro: Função inválida\n"
 error_coordinates_incomplete: .string "Erro de coordenadas incompletas\n"
-error_invalid_file_name: .string "Erro: Nome do ficheiro inválido\n"
+error_invalid_filename: .string "Erro: Nome do ficheiro inválido\n"
 error_invalid_command: .string "Erro: Comando Inválido\n"
 
 buffer: .byte 0
+filename: .space 100
+filename2: .space 100
+line: .space 100
+xn_array: .space 400
+yn_array: .space 400
 
 .text
+
+############ main ############
+main:
+
+la a0, insert_file_name
+addi a1, zero, 1      # flag de informacao
+addi a7, zero, 55     # Id de mensagem
+ecall
+
+la a0, filename
+addi a1, zero, 100      # flag de informacao
+addi a7, zero, 8      # Id de ler string
+ecall
+
+la t0, filename
+trim_filename_loop:
+lb t1, 0(t0)
+beq t1, zero, open_file_main
+addi t2, zero, 10
+bne t1, t2, next_char_filename
+sb zero, 0(t0)
+jal zero, open_file_main
+next_char_filename:
+addi t0, t0, 1
+jal zero, trim_filename_loop
+
+open_file_main:
+la a0, filename
+add a1, zero, zero      # flag de ler
+addi a7, zero, 1024     # Id de abrir ficheiro
+ecall
+
+blt a0, zero, error_read_main
+mv s0, a0
+
+la s1, line
+add s2, zero, zero
+
+fgets_loop_main:
+mv a0, s0
+la a1, buffer
+addi a2, zero, 1
+addi a7, zero, 63
+ecall
+
+ble a0, zero, end_main
+
+la t0, buffer
+lb t1, 0(t0)
+
+add t2, s1, s2
+sb t1, 0(t2)
+
+addi t3, zero, 10
+beq t1, t3, line_end_fgets_main
+
+addi s2, s2, 1
+jal zero, fgets_loop_main
+
+line_end_fgets_main:
+addi s2, s2, 1
+add t2, s1, s2
+sb zero, 0(t2)
+
+addi sp, sp, -4
+sw zero, 0(sp)
+
+la a0, line
+mv a1, sp
+jal ra, charToInt
+mv s3, a0
+
+la a0, line
+mv a1, sp
+jal ra, charToInt
+mv s4, a0
+
+addi sp, sp, 4
+
+ble s3, zero, dimensions_if
+ble s4, zero, dimensions_if
+
+mv a0, s3
+mv a1, s4
+jal ra, sizeImage
+mv s5, a0
+jal ra, createImage
+mv s6, a0
+beq a0, zero, image_null
+
+while_main:
+la s1, line
+add s2, zero, zero
+
+fgets_while_main:
+mv a0, s0
+la a1, buffer
+addi a2, zero, 1
+addi a7, zero, 63
+ecall
+
+ble a0, zero, close_stack
+
+la t0, buffer
+lb t1, 0(t0)
+
+add t2, s1, s2
+sb t1, 0(t2)
+
+addi t3, zero, 10
+beq t1, t3, line_end_while_fgets_main
+
+addi s2, s2, 1
+jal zero, fgets_while_main
+
+line_end_while_fgets_main:
+addi s2, s2, 1
+add t2, s1, s2
+sb zero, 0(t2)
+
+add s7, zero, zero
+add s8, zero, zero
+add s9, zero, zero
+add s10, zero, zero
+addi sp, sp, -4
+addi t0, zero, 1
+sw t0, 0(sp)
+lb a0, 0(s1)
+
+addi t0, zero, 112
+addi t1, zero, 114
+addi t2, zero, 108
+addi t3, zero, 122
+addi t4, zero, 102
+addi t5, zero, 35
+
+beq a0, t0, case_p_main
+beq a0, t1, case_r_main
+beq a0, t2, case_l_main
+beq a0, t3, case_z_main
+beq a0, t4, case_f_main
+beq a0, t5, case_comment_main
+la a0, error_invalid_command
+add a1, zero, zero    # flag de erro
+addi a7, zero, 55     # Id de mensagem
+ecall
+addi sp, sp, 4
+jal zero, while_main
+
+case_p_main:
+
+mv a0, s1
+mv a1, sp
+jal ra, charToInt
+mv s7, a0
+
+mv a0, s1
+mv a1, sp
+jal ra, charToInt
+mv s8, a0
+
+while_spaces_p:
+lw t0, 0(sp)
+add t1, s1, t0
+lb t2, 0(t1)
+addi t3, zero, 32
+bne t2, t3, end_while_spaces_p
+addi t0, t0, 1
+sw t0, 0(sp)
+jal zero, while_spaces_p
+end_while_spaces_p:
+lw t0, 0(sp)
+add t1, s1, t0
+lb t2, 0(t1)
+
+addi t3, zero, -1
+beq s7, t3, not_valid_p_main
+beq s8, t3, not_valid_p_main
+beq t2, zero, valid_p_main
+addi t3, zero, 10
+beq t2, t3, valid_p_main
+addi t3, zero, 35
+beq t2, t3, valid_p_main
+
+not_valid_p_main:
+
+la a0, error_invalid_function
+add a1, zero, zero    # flag de erro
+addi a7, zero, 55     # Id de mensagem
+ecall
+jal zero, end_case_general
+
+valid_p_main:
+mv a0, s6
+mv a1, s7
+mv a2, s8
+mv a3, s3
+mv a4, s4
+jal ra, p
+jal zero, end_case_general
+
+case_r_main:
+
+mv a0, s1
+mv a1, sp
+jal ra, charToInt
+mv s7, a0
+
+mv a0, s1
+mv a1, sp
+jal ra, charToInt
+mv s8, a0
+
+mv a0, s1
+mv a1, sp
+jal ra, charToInt
+mv s9, a0
+
+mv a0, s1
+mv a1, sp
+jal ra, charToInt
+mv s10, a0
+
+while_spaces_r:
+lw t0, 0(sp)
+add t1, s1, t0
+lb t2, 0(t1)
+addi t3, zero, 32
+bne t2, t3, end_while_spaces_r
+addi t0, t0, 1
+sw t0, 0(sp)
+jal zero, while_spaces_r
+end_while_spaces_r:
+lw t0, 0(sp)
+add t1, s1, t0
+lb t2, 0(t1)
+
+addi t3, zero, -1
+beq s7, t3, not_valid_r_main
+beq s8, t3, not_valid_r_main
+beq s9, t3, not_valid_r_main
+beq s10, t3, not_valid_r_main
+beq t2, zero, valid_r_main
+addi t3, zero, 10
+beq t2, t3, valid_r_main
+addi t3, zero, 35
+beq t2, t3, valid_r_main
+
+not_valid_r_main:
+
+la a0, error_invalid_function
+add a1, zero, zero    # flag de erro
+addi a7, zero, 55     # Id de mensagem
+ecall
+jal zero, end_case_general
+
+
+valid_r_main:
+mv a0, s6
+mv a1, s7
+mv a2, s8
+mv a3, s9
+mv a4, s10
+mv a5, s3
+mv a6, s4
+jal ra, r
+jal zero, end_case_general
+
+case_l_main:
+mv a0, s1
+mv a1, sp
+jal ra, charToInt
+mv s7, a0
+
+mv a0, s1
+mv a1, sp
+jal ra, charToInt
+mv s8, a0
+
+mv a0, s1
+mv a1, sp
+jal ra, charToInt
+mv s9, a0
+
+mv a0, s1
+mv a1, sp
+jal ra, charToInt
+mv s10, a0
+
+while_spaces_l:
+lw t0, 0(sp)
+add t1, s1, t0
+lb t2, 0(t1)
+addi t3, zero, 32
+bne t2, t3, end_while_spaces_l
+addi t0, t0, 1
+sw t0, 0(sp)
+jal zero, while_spaces_l
+end_while_spaces_l:
+lw t0, 0(sp)
+add t1, s1, t0
+lb t2, 0(t1)
+
+addi t3, zero, -1
+beq s7, t3, not_valid_l_main
+beq s8, t3, not_valid_l_main
+beq s9, t3, not_valid_l_main
+beq s10, t3, not_valid_l_main
+beq t2, zero, valid_l_main
+addi t3, zero, 10
+beq t2, t3, valid_l_main
+addi t3, zero, 35
+beq t2, t3, valid_l_main
+
+not_valid_l_main:
+
+la a0, error_invalid_function
+add a1, zero, zero    # flag de erro
+addi a7, zero, 55     # Id de mensagem
+ecall
+jal zero, end_case_general
+
+valid_l_main:
+mv a0, s6
+mv a1, s7
+mv a2, s8
+mv a3, s9
+mv a4, s10
+mv a5, s3
+mv a6, s4
+jal ra, l
+jal zero, end_case_general
+
+case_z_main:
+add s9, zero, zero
+
+while_vert:
+addi t0, zero, 100
+bge s9, t0, end_while_vert
+
+mv a0, s1
+mv a1, sp
+jal ra, charToInt
+mv s7, a0
+
+mv a0, s1
+mv a1, sp
+jal ra, charToInt
+mv s8, a0
+
+blt s7, zero, no_value_vert
+blt s8, zero, no_value_vert
+
+slli t1, s9, 2
+la t2, xn_array
+add t2, t2, t1
+sw s7, 0(t2)
+
+la t2, yn_array
+add t2, t2, t1
+sw s8, 0(t2)
+
+addi s9, s9, 1
+jal zero, while_vert
+
+no_value_vert:
+beq s7, s8, end_while_vert
+la a0, error_coordinates_incomplete
+add a1, zero, zero    # flag de erro
+addi a7, zero, 55     # Id de mensagem
+ecall
+addi s9, s9, -1
+
+end_while_vert:
+
+while_spaces_z:
+lw t0, 0(sp)
+add t1, s1, t0
+lb t2, 0(t1)
+addi t3, zero, 32
+bne t2, t3, end_while_spaces_z
+addi t0, t0, 1
+sw t0, 0(sp)
+jal zero, while_spaces_z
+end_while_spaces_z:
+lw t0, 0(sp)
+add t1, s1, t0
+lb t2, 0(t1)
+
+beq t2, zero, valid_z_main
+addi t3, zero, 10
+beq t2, t3, valid_z_main
+addi t3, zero, 35
+beq t2, t3, valid_z_main
+
+not_valid_z_main:
+
+la a0, error_invalid_function
+add a1, zero, zero    # flag de erro
+addi a7, zero, 55     # Id de mensagem
+ecall
+jal zero, end_case_general
+
+valid_z_main:
+addi t0, zero, 3
+blt s9, t0, end_case_general
+mv a0, s6
+la a1, xn_array
+la a2, yn_array
+mv a3, s9
+mv a4, s3
+mv a5, s4
+jal ra, z
+jal zero, end_case_general
+
+case_f_main:
+
+mv a0, s1
+mv a1, sp
+jal ra, charToInt
+mv s7, a0
+
+mv a0, s1
+mv a1, sp
+jal ra, charToInt
+mv s8, a0
+
+blt s7, zero, not_valid_f_main
+blt s8, zero, not_valid_f_main
+
+while_spaces_f:
+lw t0, 0(sp)
+add t1, s1, t0
+lb t2, 0(t1)
+addi t3, zero, 32
+bne t2, t3, end_while_spaces_f
+addi t0, t0, 1
+sw t0, 0(sp)
+jal zero, while_spaces_f
+
+end_while_spaces_f:
+add s10, zero, zero
+la s9, filename2
+
+while_file_two:
+lw t0, 0(sp)
+add t1, s1, t0
+lb t2, 0(t1)
+
+beq t2, zero, end_while_file_two
+addi t3, zero, 10
+beq t2, t3, end_while_file_two
+addi t3, zero, 32
+beq t2, t3, end_while_file_two
+addi t3, zero, 35
+beq t2, t3, end_while_file_two
+
+add t4, s9, s10
+sb t2, 0(t4)
+
+addi s10, s10, 1
+addi t0, t0, 1
+sw t0, 0(sp)
+jal zero, while_file_two
+
+end_while_file_two:
+
+add t4, s9, s10
+sb zero, 0(t4)
+lb t0, 0(s9)
+bne t0, zero, post_filename_check
+
+la a0, error_invalid_filename
+add a1, zero, zero    # flag de erro
+addi a7, zero, 55     # Id de mensagem
+ecall
+jal zero, end_case_general
+
+post_filename_check:
+
+while_spaces_f_two:
+lw t0, 0(sp)
+add t1, s1, t0
+lb t2, 0(t1)
+addi t3, zero, 32
+bne t2, t3, end_while_spaces_f_two
+addi t0, t0, 1
+sw t0, 0(sp)
+jal zero, while_spaces_f_two
+
+end_while_spaces_f_two:
+beq t2, zero, valid_f_main
+addi t3, zero, 10
+beq t2, t3, valid_f_main
+addi t3, zero, 35
+beq t2, t3, valid_f_main
+
+la a0, error_invalid_function
+add a1, zero, zero
+addi a7, zero, 55     # Id de mensagem
+ecall
+jal zero, end_case_general
+
+not_valid_f_main:
+
+la a0, error_invalid_function
+add a1, zero, zero
+addi a7, zero, 55     # Id de mensagem
+ecall
+jal zero, end_case_general
+
+valid_f_main:
+mv a0, s6
+mv a1, s7
+mv a2, s8
+la a3, filename2
+mv a4, s3
+mv a5, s4
+
+jal ra, f
+jal zero, end_case_general
+
+case_comment_main:
+jal zero, end_case_general
+
+end_case_general:
+addi sp, sp, 4
+jal zero, while_main
+
+dimensions_if:
+la a0, error_dimensions
+add a1, zero, zero    # flag de erro
+addi a7, zero, 55     # Id de mensagem
+ecall
+addi sp, sp, 4
+jal zero, end_main
+
+error_read_main:
+
+la a0, error_file_open
+add a1, zero, zero    # flag de erro
+addi a7, zero, 55     # Id de mensagem
+ecall
+jal zero, end_main
+
+image_null:
+
+la a0, error_memory
+add a1, zero, zero    # flag de erro
+addi a7, zero, 55     # Id de mensagem
+ecall
+jal zero, end_main
+
+close_stack:
+addi sp, sp, 4
+end_main:
+mv a0, s0
+addi a7, zero, 57       # Id de fechar ficheiro
+ecall
+jal zero, end_code
 
 ############ Multiplicação ############
 mul:
@@ -73,24 +638,26 @@ num_while_charToInt:
 lb t0, 0(a0)
 blt t0, t4, num_while_end_charToInt
 bgt t0, t5, num_while_end_charToInt
-addi sp, sp, -12
+addi sp, sp, -16
 sw a0, 0(sp)
 sw t0, 4(sp)
 sw ra, 8(sp)
+sw t4, 12(sp)
 mv a0, t1
 mv a1, t6
 jal ra, mul
 lw a0, 0(sp)
 lw t0, 4(sp)
 lw ra, 8(sp)
-addi sp, sp, 12
+lw t4, 12(sp)
+addi sp, sp, 16
 sub t0, t0, t4
 add t1, a0, t0
 addi a0, a0, 1
 jal zero, num_while_charToInt
 
 num_while_end_charToInt:
-mv a0, 0(t1)
+mv a0, t1
 jalr zero, 0(ra)
 
 invalid_num_charToInt:
@@ -300,7 +867,8 @@ addi sp, sp, 32
 jalr zero, 0(ra)
 
 ############ z ############
-addi sp, sp, -32
+z:
+addi sp, sp, -40
 
 sw a0, 0(sp)
 sw a1, 4(sp)
@@ -310,6 +878,8 @@ sw a4, 16(sp)
 sw a5, 20(sp)
 sw ra, 24(sp)
 sw s0, 28(sp)
+sw s1, 32(sp)
+sw s2, 36(sp)
 
 add s0, zero, zero
 addi t0, a3, -1
@@ -358,6 +928,8 @@ lw a4, 16(sp)
 lw a5, 20(sp)
 lw ra, 24(sp)
 lw s0, 28(sp)
+lw s1, 32(sp)
+lw s2, 36(sp)
 addi sp, sp, 32
 jalr zero, 0(ra)
 
@@ -399,7 +971,7 @@ addi a2, zero, 1   # Lê 1 char/byte
 addi a7, zero, 63  # Id de ler com buffer (é tipo 1 array)
 ecall
 
-bne a0, s0, eof
+bne a0, s0, eof_f
 la t2, buffer
 lb t3, 0(t2)
 
@@ -496,7 +1068,7 @@ lb t1, 0(t0)
 la a1, buffer        # buffer
 sb t1, 0(a1)
 
-mv a0, s0
+mv a0, s2
 addi a2, zero, 1      # Lê 1 char/byte
 addi a7, zero, 64     # Id de escrever no ficheiro
 ecall
@@ -512,9 +1084,9 @@ bne a0, zero, not_if_modzero
 
 lw a0, 0(sp)
 addi t1, zero, 10 # \n
-la, a1, buffer        # buffer
+la, a1, buffer       # buffer
 sb t1, 0(a1)
-addi a2, zero, 1024   
+addi a2, zero, 1   
 addi a7, zero, 64     # Id de escrever no ficheiro
 ecall
 lw a0, 0(sp)
@@ -555,9 +1127,8 @@ lw s1, 20(sp)
 lw s2, 24(sp)
 lw s3, 28(sp)
 lw ra, 32(sp)
-addi sp, sp, 32
+addi sp, sp, 36
 
 jalr zero, 0(ra)
 
-############ main ############
-
+end_code:

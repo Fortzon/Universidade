@@ -62,7 +62,7 @@ int charToInt(char *line, int *i)
 {
     int res = 0;
     
-    while (line[*i] == ' ' || line[*i] == ',') //bne ASSCII 32 e 44
+    while (line[*i] == ' ') //bne ASSCII 32 e 44
     {
         (*i)++;
     }
@@ -259,7 +259,7 @@ int main(){
         case 'p':
             x = charToInt(line, &count);
             y = charToInt(line, &count);
-            while (line[count] == ' ' || line[count] == ',') // bne ASCII 32
+            while (line[count] == ' ') // bne ASCII 32
             {
                 count++;
             }
@@ -275,7 +275,7 @@ int main(){
             y = charToInt(line, &count);
             x2 = charToInt(line, &count);
             y2 = charToInt(line, &count);
-            while (line[count] == ' ' || line[count] == ',') // bne ASCII 32
+            while (line[count] == ' ') // bne ASCII 32
             {
                 count++;
             }
@@ -292,7 +292,7 @@ int main(){
             y = charToInt(line, &count);
             x2 = charToInt(line, &count);
             y2 = charToInt(line, &count);
-            while (line[count] == ' ' || line[count] == ',') // bne ASCII 32
+            while (line[count] == ' ') // bne ASCII 32
             {
                 count++;
             }
@@ -324,7 +324,7 @@ int main(){
                 yn[vert] = valY;
                 vert++;
             }
-            while (line[count] == ' ' || line[count] == ',') // bne ASCII 32
+            while (line[count] == ' ') // bne ASCII 32
             {
                 count++;
             }
@@ -346,7 +346,7 @@ int main(){
                 printf("Erro: Função inválida\n");
                 break;
             }
-            while (line[count] == ' ' || line[count] == ',') // bne ASCII 32
+            while (line[count] == ' ') // bne ASCII 32
             {
                 count++;
             }
@@ -365,7 +365,7 @@ int main(){
                 printf("Erro: Nome do ficheiro inválido\n");
                 break;
             }
-            while (line[count] == ' ' || line[count] == ',') // bne ASCII 32
+            while (line[count] == ' ') // bne ASCII 32
             {
                 count++;
             }
