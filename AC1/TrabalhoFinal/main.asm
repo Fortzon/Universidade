@@ -959,7 +959,7 @@ addi a7, zero, 1024     # Id de abrir ficheiro
 ecall
 mv s3, a0
 
-beq a0, zero, error_read_f
+blt a0, zero, error_read_f
 
 add t0, zero, zero
 add t1, zero, zero
@@ -1052,12 +1052,12 @@ sw ra, 32(sp)
 mv s0, a0
 add s1, zero, zero
 
-add a1, zero, zero      # flag de ler
+addi a1, zero, 1      # flag de escrever
 addi a7, zero, 1024     # Id de abrir ficheiro
 ecall
 mv s2, a0
 
-beq a0, zero, error_read_saveImage
+blt a0, zero, error_read_saveImage
 
 for_saveImage:
 lw a2, 8(sp)
@@ -1082,7 +1082,7 @@ mv a1, a3
 jal ra, mod
 bne a0, zero, not_if_modzero
 
-lw a0, 0(sp)
+mv a0, s2
 addi t1, zero, 10 # \n
 la, a1, buffer       # buffer
 sb t1, 0(a1)
