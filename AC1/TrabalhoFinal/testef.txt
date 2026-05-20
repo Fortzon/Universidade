@@ -1,4 +1,4 @@
 40 20
 #FIXOLAS 
-f 2 2 resultado.txt #FIXE
-f 20 5 resultado.txt #WOW
+f 2 2 /home/fortzon/Desktop/Universidade/Universidade/AC1/TrabalhoFinal/resultado.txt #FIXE
+f 20 5 /home/fortzon/Desktop/Universidade/Universidade/AC1/TrabalhoFinal/resultado.txt #WOW

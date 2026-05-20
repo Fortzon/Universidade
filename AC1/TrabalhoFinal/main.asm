@@ -12,11 +12,14 @@ error_invalid_function: .string "Erro: Função inválida\n"
 error_coordinates_incomplete: .string "Erro de coordenadas incompletas\n"
 error_invalid_filename: .string "Erro: Nome do ficheiro inválido\n"
 error_invalid_command: .string "Erro: Comando Inválido\n"
+Image: .string "/home/fortzon/Desktop/Universidade/Universidade/AC1/TrabalhoFinal/resultado.txt" #Trocar a localização porfavor.
 
 buffer: .byte 0
-filename: .space 100
-filename2: .space 100
-line: .space 100
+filename: .space 1000
+filename2: .space 1000
+fileImage: .space 1000
+line: .space 1000
+.align 2
 xn_array: .space 400
 yn_array: .space 400
 
@@ -175,7 +178,6 @@ addi sp, sp, 4
 jal zero, while_main
 
 case_p_main:
-
 mv a0, s1
 mv a1, sp
 jal ra, charToInt
@@ -185,6 +187,10 @@ mv a0, s1
 mv a1, sp
 jal ra, charToInt
 mv s8, a0
+
+addi t0, zero, -1
+beq s7, t0, not_valid_p_main
+beq s8, t0, not_valid_p_main
 
 while_spaces_p:
 lw t0, 0(sp)
@@ -200,17 +206,14 @@ lw t0, 0(sp)
 add t1, s1, t0
 lb t2, 0(t1)
 
-addi t3, zero, -1
-beq s7, t3, not_valid_p_main
-beq s8, t3, not_valid_p_main
 beq t2, zero, valid_p_main
 addi t3, zero, 10
 beq t2, t3, valid_p_main
 addi t3, zero, 35
 beq t2, t3, valid_p_main
+jal zero, not_valid_p_main
 
 not_valid_p_main:
-
 la a0, error_invalid_function
 add a1, zero, zero    # flag de erro
 addi a7, zero, 55     # Id de mensagem
@@ -227,7 +230,6 @@ jal ra, p
 jal zero, end_case_general
 
 case_r_main:
-
 mv a0, s1
 mv a1, sp
 jal ra, charToInt
@@ -248,6 +250,12 @@ mv a1, sp
 jal ra, charToInt
 mv s10, a0
 
+addi t0, zero, -1
+beq s7, t0, not_valid_r_main
+beq s8, t0, not_valid_r_main
+beq s9, t0, not_valid_r_main
+beq s10, t0, not_valid_r_main
+
 while_spaces_r:
 lw t0, 0(sp)
 add t1, s1, t0
@@ -262,25 +270,19 @@ lw t0, 0(sp)
 add t1, s1, t0
 lb t2, 0(t1)
 
-addi t3, zero, -1
-beq s7, t3, not_valid_r_main
-beq s8, t3, not_valid_r_main
-beq s9, t3, not_valid_r_main
-beq s10, t3, not_valid_r_main
 beq t2, zero, valid_r_main
 addi t3, zero, 10
 beq t2, t3, valid_r_main
 addi t3, zero, 35
 beq t2, t3, valid_r_main
+jal zero, not_valid_r_main
 
 not_valid_r_main:
-
 la a0, error_invalid_function
 add a1, zero, zero    # flag de erro
 addi a7, zero, 55     # Id de mensagem
 ecall
 jal zero, end_case_general
-
 
 valid_r_main:
 mv a0, s6
@@ -314,6 +316,12 @@ mv a1, sp
 jal ra, charToInt
 mv s10, a0
 
+addi t0, zero, -1
+beq s7, t0, not_valid_l_main
+beq s8, t0, not_valid_l_main
+beq s9, t0, not_valid_l_main
+beq s10, t0, not_valid_l_main
+
 while_spaces_l:
 lw t0, 0(sp)
 add t1, s1, t0
@@ -328,19 +336,14 @@ lw t0, 0(sp)
 add t1, s1, t0
 lb t2, 0(t1)
 
-addi t3, zero, -1
-beq s7, t3, not_valid_l_main
-beq s8, t3, not_valid_l_main
-beq s9, t3, not_valid_l_main
-beq s10, t3, not_valid_l_main
 beq t2, zero, valid_l_main
 addi t3, zero, 10
 beq t2, t3, valid_l_main
 addi t3, zero, 35
 beq t2, t3, valid_l_main
+jal zero, not_valid_l_main
 
 not_valid_l_main:
-
 la a0, error_invalid_function
 add a1, zero, zero    # flag de erro
 addi a7, zero, 55     # Id de mensagem
@@ -370,13 +373,14 @@ mv a1, sp
 jal ra, charToInt
 mv s7, a0
 
+blt s7, zero, end_while_vert
+
 mv a0, s1
 mv a1, sp
 jal ra, charToInt
 mv s8, a0
 
-blt s7, zero, no_value_vert
-blt s8, zero, no_value_vert
+blt s8, zero, error_z_incompleto
 
 slli t1, s9, 2
 la t2, xn_array
@@ -390,16 +394,14 @@ sw s8, 0(t2)
 addi s9, s9, 1
 jal zero, while_vert
 
-no_value_vert:
-beq s7, s8, end_while_vert
+error_z_incompleto:
 la a0, error_coordinates_incomplete
 add a1, zero, zero    # flag de erro
 addi a7, zero, 55     # Id de mensagem
 ecall
-addi s9, s9, -1
+jal zero, end_case_general
 
 end_while_vert:
-
 while_spaces_z:
 lw t0, 0(sp)
 add t1, s1, t0
@@ -421,7 +423,6 @@ addi t3, zero, 35
 beq t2, t3, valid_z_main
 
 not_valid_z_main:
-
 la a0, error_invalid_function
 add a1, zero, zero    # flag de erro
 addi a7, zero, 55     # Id de mensagem
@@ -431,12 +432,14 @@ jal zero, end_case_general
 valid_z_main:
 addi t0, zero, 3
 blt s9, t0, end_case_general
+
 mv a0, s6
 la a1, xn_array
 la a2, yn_array
 mv a3, s9
 mv a4, s3
 mv a5, s4
+
 jal ra, z
 jal zero, end_case_general
 
@@ -580,7 +583,19 @@ jal zero, end_main
 
 close_stack:
 addi sp, sp, 4
+
 end_main:
+mv a0, s3
+mv a1, s4
+jal ra, mul
+mv t6, a0
+
+mv a0, s6
+la a1, Image
+mv a2, t6
+mv a3, s3
+jal ra, saveImage
+
 mv a0, s0
 addi a7, zero, 57       # Id de fechar ficheiro
 ecall
@@ -617,11 +632,12 @@ jalr zero, 0(ra)
 
 ############ CharToInt ############
 charToInt:
-addi sp, sp, -16
+addi sp, sp, -20
 sw ra, 0(sp)
 sw s0, 4(sp)
 sw a1, 8(sp)
 sw a0, 12(sp)
+sw s1, 16(sp)
 lw t0, 0(a1)
 add s0, a0, t0
 add t1, zero, zero
@@ -630,11 +646,13 @@ addi t3, zero, 44 # ','
 addi t4, zero, 48 # '0'
 addi t5, zero, 57 # '9'
 addi t6, zero, 10
+addi s1, zero, 13 # '\r'
 
 while_jump_charToInt:
 lb t0, 0(s0)
 beq t0, t2, continue_while_jump_charToInt
 beq t0, t3, continue_while_jump_charToInt
+beq t0, s1, continue_while_jump_charToInt
 jal zero, end_while_jump_charToInt
 
 continue_while_jump_charToInt:
@@ -682,7 +700,8 @@ addi a0, zero, -1
 end_charToInt:
 lw ra, 0(sp)
 lw s0, 4(sp)
-addi sp, sp, 16
+lw s1, 16(sp)
+addi sp, sp, 20
 jalr zero, 0(ra)
 
 ############ sizeImage ############
@@ -1061,9 +1080,11 @@ sw s3, 28(sp)
 sw ra, 32(sp)
 
 mv s0, a0
+mv s3, a1
 add s1, zero, zero
 
-addi a1, zero, 1      # flag de escrever
+mv a0, s3
+addi a1, zero, 1        # flag de escrever
 addi a7, zero, 1024     # Id de abrir ficheiro
 ecall
 mv s2, a0
@@ -1074,8 +1095,8 @@ for_saveImage:
 lw a2, 8(sp)
 bge s1, a2, eof_saveImage
 
-add t0, s0, s1
-lb t1, 0(t0)
+add t2, s0, s1
+lb t1, 0(t2)
 la a1, buffer        # buffer
 sb t1, 0(a1)
 
@@ -1083,13 +1104,9 @@ mv a0, s2
 addi a2, zero, 1      # Lê 1 char/byte
 addi a7, zero, 64     # Id de escrever no ficheiro
 ecall
-lw a0, 0(sp)
-lw a1, 4(sp)
-lw a2, 8(sp)
-lw a3, 12(sp)
 
 addi a0, s1, 1
-mv a1, a3
+lw a1, 12(sp)
 jal ra, mod
 bne a0, zero, not_if_modzero
 
@@ -1100,18 +1117,9 @@ sb t1, 0(a1)
 addi a2, zero, 1   
 addi a7, zero, 64     # Id de escrever no ficheiro
 ecall
-lw a0, 0(sp)
-lw a1, 4(sp)
-lw a2, 8(sp)
 
 not_if_modzero:
 addi s1, s1, 1
-
-lw a0, 0(sp)
-lw a1, 4(sp)
-lw a2, 8(sp)
-lw a3, 12(sp)
-
 jal zero, for_saveImage
 
 error_read_saveImage:
@@ -1128,6 +1136,8 @@ mv a0, s2
 addi a7, zero, 57       # Id de fechar ficheiro
 ecall
 
+jal zero, end_saveImage
+
 end_saveImage:
 lw a0, 0(sp)
 lw a1, 4(sp)
@@ -1143,3 +1153,6 @@ addi sp, sp, 36
 jalr zero, 0(ra)
 
 end_code:
+addi a7, zero, 93 
+add a0, zero, zero
+ecall
