@@ -1,0 +1,146 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage[portuguese]{babel}
+\usepackage{url}
+
+\addto\captionsportuguese{
+    \renewcommand{\contentsname}{Índice}
+    \renewcommand{\refname}{Webgrafia}
+}
+
+\begin{document}
+    \begin{titlepage}
+        \begin{center}
+            \vspace{1cm}
+            \large\textbf{UNIVERSIDADE DE ÉVORA}
+            
+            \vspace{3cm}
+            \Large\textbf{Relatório Técnico: Mini-Linguagem de Gráficos Vetoriais}\\
+            \large{Desenho de Imagens Raster em Assembly RISC-V e C}
+    
+            \vspace{1.5cm}
+            \large\textbf{Unidade Curricular:} Arquitetura de Computadores I\\
+            \large\textbf{Ano Letivo:} 2025/2026
+    
+            \vspace{3cm}
+            \large\textbf{Desenvolvido por:} Miguel Viegas (69980) e Rodrigo Mata (45392)\\
+            \large\textbf{Professor Docente:} Miguel Barão
+    
+            \vfill
+    
+        \end{center}
+    \end{titlepage}
+
+    \tableofcontents
+    \newpage
+    
+    \section{Introducão}
+        O presente relatório descreve o desenvolvimento de um interpretador de uma mini-linguagem de gráficos vetoriais, capaz de gerar imagens raster correspondentes em formato ASCII. O projeto foi desenhado sob duas abordagens: uma implementação inicial em C e uma versão deste código reescrita em Assembly RISC-V de 32 bits.
+    
+        A aplicação lê sequencialmente um ficheiro de texto contendo as linhas de código desta linguagem e traduz elas para coordenadas vetoriais em uma matriz de píxeis. Sendo píxeis brancos/vazios representados por espaços " " e píxeis pretos como \texttt{\#}.
+
+    \section{Especificação e Arquitetura do Sistema}
+    
+        \subsection{Primitivas Suportadas}
+        O parser de comandos foi desenhado para aceitar e validar os seguintes comandos, ignorando comentários com \texttt{\#}:
+    
+        \begin{itemize}
+            \item \textbf{Grelha:} \texttt{<largura> <altura>} - Define a dimensão inicial da imagem.
+            \item \textbf{Ponto:} \texttt{p <x> <y>} - Coloca um \texttt{\#} na coordenada.
+            \item \textbf{Linha Reta:} \texttt{l <x1> <y1> <x2> <y2>} - Desenha uma reta entre dois pontos.
+            \item \textbf{Retângulo:} \texttt{r <x1> <y1> <x2> <y2>} - Desenha as arestas de um retângulo dadas as coordenadas dos cantos opostos.
+            \item \textbf{Polígono:} \texttt{z <x1> <y1> ... <xn> <yn>} - Desenha um polígono de N vértices.
+            \item \textbf{Copia por ficheiro:} \texttt{f <x> <y> <caminho>} - Importa um ficheiro raster gerado previamente e copia o seu conteúdo para a imagem atual na posição \texttt{<x> <y>}.
+        \end{itemize}
+
+    \section{Implementação em Linguagem C}
+        A versão em C serviu como modelo de prototipagem rápida e estrutura do algoritmo.
+    
+        \subsection{Estrutura de Dados e Parsing}
+        A imagem é alocada dinamicamente como um array linear de caracteres cujo tamanho é calculado com \texttt{largura * altura}. O mapeamento bidimensional na matriz linear baseia-se na fórmula: \texttt{Posicao = y * largura + x}
+    
+        Para ler os inteiros e isolar espaços, caracteres nulos, virgulas ou quebras de linha, foi desenhada uma lógica iterativa de limpeza e ignorar estes com a função charToInt, que avança os ponteiros de leitura recursivamente na string.
+    
+        \subsection{Multiplicações e módulos}
+        Com o objetivo de aumentar a avaliação foi realizado a criação de funções próprias em C para posteriormente serem feitas em assembly para não ser feito o uso de multiplicações ou de módulos.
+    
+        \subsection{Algoritmos em C}
+        O desenho de um ponto (p) foi realizado através do cálculo da coordenada exata requisitada pelo utilizador e verificando se esta existia na \textit{grid} antes da sua realização.
+        
+        O desenho das linhas retas (l) foi sustentado pelo algoritmo dado pelo professor, evitando pontos flutuantes como mencionado. O fluxo calcula os diferenciais absolutos, o sinal de deslocamento e um erro acumulado para decidir quando efetuar passos no eixo secundário. Utilizando da função de pontos para fazer este segmento. 
+    
+        O desenho do retângulo (r) foi realizado somente com a repetição da função l para cada uma das linhas e uma situação semelhante ocorre no desenho do poligono (z).
+    
+        A cópia de um ficheiro (f) funciona através da leitura de caracter a caracter deste e colocando enters ou \texttt{\#} de acordo com o que foi lido nas posições dadas inicialmente.
+    
+        No fim da leitura do ficheiro é chamada a função saveImage para que seja lido caractere a caractere para o ficheiro.
+
+    \section{Implementação em Assembly RISC-V}
+        A conversão para Assembly exigiu um mapeamento rigoroso da chamada de funções e a gestão manual da pilha assim como manter as variáveis s0-s11, ra e sp.
+
+        \subsection{Algoritmos em Assembly}
+        Todos os algoritmos previamente criados ainda existem tendo sido adaptados para esta versão, sendo necessário mais linhas de código para chamadas à pilha, prints e gets repetitivos atráves do ecall. Assim o uso de .data to facilitar o uso de variáveis globais e strings.
+
+        O desenho de um ponto (p) inicia alterando variávies de local e alocando espaço a pilha para fazer a chamada à função de multiplicação e colocar o pixel no local selecionado.
+
+        O desenho de uma reta (l) se tornou algo muito mais extenso devido ao seu uso de inumeras variáveis repetidamente alocando um grande espaço na pilha. Além disso o uso de if's repetitivos deixou este ainda mais extenso assim como a sua chamada da função p, necessitando alterar as variávies a0-a4. 
+
+        O desenho de um retângulo (r) passou a ser a repetição levemente alterada da função linha (l), para que assim seja feito mais eficazmente utilizando da pilha para alterar as variáveis de acordo com os valores necessários.
+
+        O desenho de um polígono (z) assemelha-se à função anterior porém utilizando de um for para a repetição ao andar no array de x e y sendo esta a parte mais díficil da função.
+
+        A cópia de um ficheiro (f) mostrou-se inicialmente exigente por conta dos repetitivos usos de um buffer e de ecalls para o ficheiro, utilizando também de um espaço grande na pilha para as suas funções.
+
+        A função de saveImage é a função que foi mais esticada e aumentada graças ao uso de ecalls para contenção de erros e resolução dos mesmos.
+
+        Algo que acho importante dizer é que a parte mais dificil do assembly foi a parte mais fácil do C, que foi o main. Devido ao seu uso constante de ecalls para verificação de erros e a sua leitura da linha do ficheiro acabou sendo um percurso maior e mais especifico. Além disso o switch inicialmente simples se tornou muito maior devido à alteração de variáveis para a chamada de funções. O main sozinho acaba ocupando mais da metade do código feito em assembly.
+
+    \section{Dificuldades e Resolução}
+        Durante a criação da versão do código em assembly, sugirão alguns entraves críticos que exigiram sessões intensas de depuração técnica:
+    
+        \subsection{Corrupção do Ponteiro da Pilha}
+            No interpretador principal do main, a subida e descida do ponteiro sp, para gerir o offset de leitura da string de cada comando ficava dessincronizada ao interligar múltiplos saltos em cadeia como os validFuncaoMain. O programa perdia o alinhamento da pilha a meio do processamento das linhas. \\
+            \textbf{Resolução:} Isolou-se rigidamente o balanceamento da pilha em cada ramificação individual de comando, anulando saltos cruzados para labels de limpeza globais de forma a reestabelecer o alinhamento perfeito a cada nova iteração do loop.
+    
+        \subsection{Exceções de Alinhamento de Memória}
+            Ao testar a primitiva de polígonos, o RARS interrompia a execução com o erro "Store address not aligned to word boundary". Isto ocorria porque os arrays intteiros herdavam buffers de bytes declarados na secção .data, fazendo com que os endereços sw não fossem múltiplos de 4.
+            \textbf{Resolução:} Aplicou-se explicitamente a diretiva "align 2" antes da declaração de todos os vetores e espaços de memória críticos no bloco .data, forçando o compilador a posicionar os blocos em posições perfeitamente alinhadas a 4 bytes.
+    
+        \subsection{Caminhos Relativos vs Absolutos no Sistema Operativo}
+            O comando de cópia de imagens (f) falhava silenciosamente e não encontrava o sub-ficheiro quando este era referenciado apenas como "resultado.txt", uma vez que o diretório de trabalho ativo do RARS não era o mesmo do dir físico do projeto. \\
+            \textbf{Resolução:} Implementou-se a especificação de caminhos absolutos complexos no Linux aumentando assim o espaço dos .data de ficheiros, para garantir as chamadas de abertura do ficheiro e o seu mapeamento no disco.
+
+    \section{Conclusão}
+    A execução deste projeto permitiu consolidar com sucesso os conhecimentos de programação em Assembly, demonstrando as complexidades subjacentes a tarefas comuns em linguagens de alto nível, como o parsing de ficheiros de texto, alocação de memória e controlo geométrico bidimensional. A implementação do algoritmo em C forneceu a segurança de um código estável e funcional assim como simplificou o processo de criação do código de Assembly, terminando assim numa aplicação funcional e livre de falhas evitando qualquer tipo de erros e informando o utilizador destes. 
+
+    \newpage
+
+    \begin{thebibliography}{9}
+
+        \bibitem{stackoverflowmultiplicar}
+        Multiplicação através de somas repetitivas, \\
+        \url{https://stackoverflow.com/questions/46760031/multiplication-as-repeated-addition-based-on-another-function}
+
+        \bibitem{stackoverflowpointers}
+        Utilização de pointers como contadores, \\
+        \url{https://stackoverflow.com/questions/20222873/using-pointers-as-counters-in-c-language}
+
+        \bibitem{rarswiki}
+        Wiki de chamadas do RARS, \\
+        \url{https://github.com/TheThirdOne/rars/wiki/Environment-Calls}
+    
+        \bibitem{stackoverflowfile}
+        Leitura de ficheiros em assembly, \\
+        \url{https://stackoverflow.com/questions/76295871/reading-an-rgb-formatted-file-into-a-buffer-in-riscv-32-bit-assembly}
+    
+        \bibitem{overleaf}
+        Documentação do overleaf e de como usar, \\
+        \url{https://www.overleaf.com/learn}
+    
+        \bibitem{overleaf_portugues}
+        Documentação sobre como traduzir o overleaf para português, \\
+        \url{https://www.overleaf.com/learn/latex/Portuguese}
+        
+    \end{thebibliography}
+
+\end{document}
