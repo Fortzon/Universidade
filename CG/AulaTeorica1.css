@@ -1,0 +1,13 @@
+.circle {
+    fill: crimson;
+    border-radius: 20px;
+}
+
+.line {
+    stroke: linen;
+    stroke-width: 4;
+}
+
+.rect {
+    fill: steelblue;
+}
