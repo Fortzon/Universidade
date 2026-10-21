@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <canvas width="320px" height="200px" style="background: linear-gradient(to right, #ff0000, #ff7f00 20%, #ffff00 40%, #00ff00 60%, #0000ff 80%, #8b00ff 100%); border-radius: 24px;">
+        
+    </canvas>
+
+    <svg width="320px" height="200px" style="background: linear-gradient(to right, #ff0000, #ff7f00 20%, #ffff00 40%, #00ff00 60%, #0000ff 80%, #8b00ff 100%); border-radius: 24px;">
+
+    </svg>
+
+    <canvas width="320px" height="200px" style="background: linear-gradient(to right, #ff0000, #ff7f00 20%, #ffff00 40%, #00ff00 60%, #0000ff 80%, #8b00ff 100%); border-radius: 24px; transform: rotate(180deg);">
+
+    </canvas>
+
+    <svg width="320px" height="200px" style="background: linear-gradient(to right, #ff0000, #ff7f00 20%, #ffff00 40%, #00ff00 60%, #0000ff 80%, #8b00ff 100%); border-radius: 24px; transform: rotate(180deg);">
+
+    </svg>
+
+    <canvas width="320px" height="200px" style="background-image: url('monstros.jpg'); border-radius: 24px; border: 2px solid; border-color: red;">
+
+    </canvas>
+
+    <svg width="320px" height="200px" style="background-image: url('monstros.jpg'); border-radius: 24px; border: solid 2px;border-color: red;">
+
+    </svg>
+
+    <svg width="320px" height="200px" >
+        <defs>
+            <linearGradient id="grad1">
+                <stop offset="0%" stop-color="#ff0000" />
+                <stop offset="20%" stop-color="#ff7f00" />
+                <stop offset="40%" stop-color="#ffff00" />
+                <stop offset="60%" stop-color="#00ff00" />
+                <stop offset="80%" stop-color="#0000ff" />
+                <stop offset="100%" stop-color="#8b00ff" />
+            </linearGradient>
+        </defs>
+        <rect x="0" width="320px" height="200px" rx="24px" fill="url(#grad1)"></rect>
+    </svg>
+
+    <canvas width="320px" height="200px" id="linearCanvas">
+
+    </canvas>
+
+    <svg width="320px" height="200px" transform="rotate(180)">
+        <defs>
+            <linearGradient id="grad1">
+                <stop offset="0%" stop-color="#ff0000" />
+                <stop offset="20%" stop-color="#ff7f00" />
+                <stop offset="40%" stop-color="#ffff00" />
+                <stop offset="60%" stop-color="#00ff00" />
+                <stop offset="80%" stop-color="#0000ff" />
+                <stop offset="100%" stop-color="#8b00ff" />
+            </linearGradient>
+        </defs>
+        <rect x="0" width="320px" height="200px" rx="24px" fill="url(#grad1)"></rect>
+    </svg>
+
+    <canvas width="320px" height="200px" id="linearCanvas2">
+        
+    </canvas>
+
+    <svg width="320px" height="200px">
+        <pattern id="monstros" patternUnits="userSpaceOnUse" width="320px" height="200px">
+            <image x="0" y="0" width="320px" height="175px" href="monstros.jpg"/>
+        </pattern>
+        <rect x="0" y="0" width="320px" height="160px" rx="24px" fill="url(#monstros)" stroke="red" stroke-width="4">
+
+        </rect>
+    </svg>
+
+</body>
+</html>
+
+<script>
+    const lc = document.getElementById("linearCanvas");
+    const lc2 = document.getElementById("linearCanvas2");
+    const ctx = lc.getContext("2d");
+    const ctx2 = lc2.getContext("2d");
+
+    const grad=ctx.createLinearGradient(0,0, 280,0);
+    grad.addColorStop(0, "#ff0000");
+    grad.addColorStop(0.2, "#ff7f00");
+    grad.addColorStop(0.4, "#ffff00");
+    grad.addColorStop(0.6, "#00ff00");
+    grad.addColorStop(0.8, "#0000ff");
+    grad.addColorStop(1, "#8b00ff");
+
+    ctx.beginPath();
+    ctx.roundRect(0,0,320,200,24);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.closePath();
+
+    ctx2.beginPath();
+    ctx2.rotate(180 * Math.PI / 180);
+    ctx2.roundRect(0,0,320,200,24);
+    ctx2.fillStyle = grad;
+    ctx2.fill();
+
+    ctx2.closePath();
+</script>
