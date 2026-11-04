@@ -184,3 +184,77 @@ export function pyramid(pyramid) {
 
     renderer.setAnimationLoop(animate);	// Ligar animação <-> construtor
 }
+
+export function cube(cube)
+{
+    // Elemento HTML com o modelo gráfico
+    const container = document.getElementById(cube);
+    container.width = 512;
+    container.height = 512;
+
+    // Construtor (Renderer) do modelo gráfico
+    const renderer = new THREE.WebGLRenderer({ alpha: true });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(
+        container.width,
+        container.height);
+    renderer.setClearColor("khaki", 0.25);
+    // Ligar elemento <-> construtor
+    container.appendChild(renderer.domElement);
+
+    // Câmara para observar o modelo
+    const camera = new THREE.PerspectiveCamera(
+        35,       // abertura
+        container.width / container.height,  // proporção largura/altura
+        0.1,      // corte perto
+        10000     // corte longe
+    );
+    camera.position.set(-2.5, 2, 10);
+
+    // Controlos da câmara
+    const controls = new OrbitControls(
+        camera,
+        renderer.domElement);
+
+    // Cena do modelo (raiz)
+    const scene = new THREE.Scene();
+    // Orientar a câmara para a cena
+    camera.lookAt(scene.position);
+
+    const geometry = new THREE.BoxGeometry( 1, 1, 1 );
+
+    const textureLoader = new THREE.TextureLoader();
+
+    const diffuseTexture = textureLoader.load('./Textures/sandstone_blocks_04_diff_4k.jpg', (texture) => {
+        texture.colorSpace = SRGBColorSpace;
+    });
+    const roughnessTexture = textureLoader.load('./Textures/sandstone_blocks_04_rough_4k.jpg');
+    const normalTexture = textureLoader.load('./Textures/sandstone_blocks_04_nor_gl_4k.jpg');
+
+    const material = new THREE.MeshStandardMaterial({
+        map: diffuseTexture,           
+        roughnessMap: roughnessTexture,
+        normalMap: normalTexture       
+    });
+
+    geometry.computeVertexNormals();
+
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+
+    // Uma luz
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.0);
+    scene.add(ambientLight);
+
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 2.5);
+    directionalLight.position.set(0, 0, 4);
+    scene.add(directionalLight);
+
+    function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+    }
+
+    animate();
+}
