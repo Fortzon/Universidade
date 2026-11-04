@@ -1,0 +1,24 @@
+1.
+q1.methodOne(1 2); é inválido pois methodOne somente recebe um argumento.
+
+q1.methodOne(); é inválido pois methodOne tem de receber um argumento.
+
+System.out.println(q1.methodTwo(12)); não funciona pois methodTwo não recebe argumentos.
+
+q1.c = q1.methodTwo(); não vai funcionar pois q1.c é float e não recebe inteiros. Assim como é private.
+
+q1.A = 12; não funciona pois A é final;
+
+q1.c = 12; não funciona pois c é private.
+
+
+2.
+Escreve 3.
+
+3.
+Sim, pois word é usado sem ter qualquer valor ou lhe sendo dado valores.
+A passagem não é apropriada pois esta não pode ser usada no main. 
+Os atributos do word, idx e getLetter(String str) não são apropriados, pois sem estarem públicos não se pode utilizar este código para diferentes palavras nem obter a letra desejada, além de possíveis erros devido ao idx. O temp não precisava ser uma variavel de classe.
+
+
+

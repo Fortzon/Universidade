@@ -1,0 +1,9 @@
+1.
+
+O 1º grupo é válido.
+
+O 2º grupo não é válido pois o 2 argumento é alterado.
+
+O 3º grupo é válido.
+
+O 4º grupo é válido.

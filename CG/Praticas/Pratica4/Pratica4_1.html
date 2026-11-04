@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha 4 CG - X3D</title>
+    <script 
+        type='application/javascript' 
+        src='https://www.x3dom.org/download/x3dom.js'>
+    </script>
+    <link 
+        rel='stylesheet' 
+        type='text/css' 
+        href='https://www.x3dom.org/download/x3dom.css' />
+</head>
+<body>
+    <div>
+        <X3D width = "600px" height = "400px" showUI = "true">
+            <Scene>
+                <transform translation="1 0 0">
+                    <shape>
+                        <appearance>
+
+                            <material diffuseColor="blue"></material>
+                        </appearance>
+                        <cylinder radius="0.2" height="5"></cylinder>
+                    </shape>
+                </transform>
+                <transform translation="1 0 0" rotation="1 0 0 1.57" >
+                    <shape>
+                        <appearance>
+
+                            <material diffuseColor="green"></material>
+                        </appearance>
+                        <cylinder radius="0.2" height="5"></cylinder>
+                    </shape>
+                </transform>   
+                <transform translation="1 0 0" rotation="0 0 1 1.57">
+                    <shape>
+                        <appearance>
+                            <material diffuseColor="red"></material>
+                        </appearance>
+                        <cylinder radius="0.2" height="5"></cylinder>
+                    </shape>
+                </transform>     
+
+                <transform translation="1 2.7 0">
+                    <shape>
+                        <appearance>
+
+                            <material diffuseColor="blue"></material>
+                        </appearance>
+                        <cone bottomRadius="0.5" height="1"></cone>
+                    </shape>
+                </transform>
+
+                <transform translation="1 0 3" rotation="1 0 0 1.57" >
+                    <shape>
+                        <appearance>
+
+                            <material diffuseColor="green"></material>
+                        </appearance>
+                        <cone bottomRadius="0.5" height="1"></cone>
+                    </shape>
+                </transform>
+                <transform translation="4 0 0" rotation="0 0 2 4.7">
+                    <shape>
+                        <appearance>
+
+                            <material diffuseColor="red"></material>
+                        </appearance>
+                        <cone bottomRadius="0.5" height="1"></cone>
+                    </shape>
+                </transform>
+            </Scene>
+        </X3D>
+
+        <br>
+        <br>
+        <br>
+        
+    </div>
+</body>
+</html>
