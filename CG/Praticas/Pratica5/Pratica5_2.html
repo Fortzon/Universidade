@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha 5 CG - Threejs</title>
+    <script type="importmap">
+            {
+                "imports": {
+                    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+                    "prog": "./Pratica5.js"
+                }
+            }
+    </script>
+</head>
+<body>
+    <div id="3js:ambient">
+        
+    </div>
+    <div id="3js:direction">
+        
+    </div>
+    <div id="3js:point">
+        
+    </div>
+    <div id="3js:spot">
+        
+    </div>
+    
+    <script type="module">
+        import {ambient, directional, point, spot } from "prog";
+        ambient("3js:ambient");
+        directional("3js:direction");
+        point("3js:point");
+        spot("3js:spot");
+    </script>
+</body>
+</html>

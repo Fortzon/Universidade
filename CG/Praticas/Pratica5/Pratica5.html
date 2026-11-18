@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha 5 CG - X3D</title>
+    <script 
+        type='application/javascript' 
+        src='https://www.x3dom.org/download/x3dom.js'>
+    </script>
+    <link 
+        rel='stylesheet' 
+        type='text/css' 
+        href='https://www.x3dom.org/download/x3dom.css' />
+</head>
+<body>
+    <div style="background-color: black;">
+        <X3D width = "600px" height = "400px" showUI = "true" style="background-color: black;">
+            <Scene>
+                <Viewpoint position="0.5 0.5 3" description="Main View"></Viewpoint>
+                <AmbientLight intensity="0.5" color="1 1 1"></AmbientLight>
+                <transform translation="1 0 0">
+                    <transform translation="0 -0.5 0">
+                        <Shape>
+                            <Appearance>
+                                <Material diffuseColor="white" />
+                            </Appearance>
+                            <IndexedFaceSet coordIndex="0 1 2 3 -1" solid="true">
+                                <Coordinate point="-1 0 1, 1 0 1, 1 0 -1, -1 0 -1" />
+                            </IndexedFaceSet>
+                        </Shape>
+                    </transform>
+                    <shape>
+                        <appearance>
+                            <material diffuseColor="blue"></material>
+                        </appearance>
+                        <cone bottomRadius="0.2" height="1"></cone>
+                    </shape>                    
+                    <transform translation="0.5 -0.25 0">
+                        <shape>
+                            <appearance>
+                                <material diffuseColor="red"></material>
+                            </appearance>
+                            <box size="0.5 0.5 0.5"></box>
+                        </shape>
+                    </transform>
+                </transform>
+            </Scene>
+        </X3D>
+    </div>
+
+    <br>
+    <br>
+    <br>
+    <div style="background-color: black;">
+        <X3D width = "600px" height = "400px" showUI = "true">
+            <Scene>
+                <Viewpoint position="0.5 0.5 3" description="Main View"></Viewpoint>
+                <DirectionalLight direction="-5 -10 -7.5" intensity="1" color="1 1 1"></DirectionalLight>
+                <transform translation="1 0 0">
+                    <transform translation="0 -0.5 0">
+                        <Shape>
+                            <Appearance>
+                                <Material diffuseColor="white" />
+                            </Appearance>
+                            <IndexedFaceSet coordIndex="0 1 2 3 -1" solid="true">
+                                <Coordinate point="-1 0 1, 1 0 1, 1 0 -1, -1 0 -1" />
+                            </IndexedFaceSet>
+                        </Shape>
+                    </transform>
+                    <shape>
+                        <appearance>
+                            <material diffuseColor="blue"></material>
+                        </appearance>
+                        <cone bottomRadius="0.2" height="1"></cone>
+                    </shape>                    
+                    <transform translation="0.5 -0.25 0">
+                        <shape>
+                            <appearance>
+                                <material diffuseColor="red"></material>
+                            </appearance>
+                            <box size="0.5 0.5 0.5"></box>
+                        </shape>
+                    </transform>
+                </transform>
+            </Scene>
+        </X3D>
+    </div>
+
+
+    <br>
+    <br>
+    <br>
+    <div style="background-color: black;">
+        <X3D width = "600px" height = "400px" showUI = "true">
+            <Scene>
+                <Viewpoint position="0.5 0.5 3" description="Main View"></Viewpoint>
+                <PointLight location="-0.5 0 0" direction="-5 -10 -7.5" intensity="1" radius="50" color="1 1 1"></PointLight>
+                <transform translation="1 0 0">
+                    <transform translation="0 -0.5 0">
+                        <Shape>
+                            <Appearance>
+                                <Material diffuseColor="white" />
+                            </Appearance>
+                            <IndexedFaceSet coordIndex="0 1 2 3 -1" solid="true">
+                                <Coordinate point="-1 0 1, 1 0 1, 1 0 -1, -1 0 -1" />
+                            </IndexedFaceSet>
+                        </Shape>
+                    </transform>
+                    <shape>
+                        <appearance>
+                            <material diffuseColor="blue"></material>
+                        </appearance>
+                        <cone bottomRadius="0.2" height="1"></cone>
+                    </shape>                    
+                    <transform translation="0.5 -0.25 0">
+                        <shape>
+                            <appearance>
+                                <material diffuseColor="red"></material>
+                            </appearance>
+                            <box size="0.5 0.5 0.5"></box>
+                        </shape>
+                    </transform>
+                </transform>
+            </Scene>
+        </X3D>
+    </div>
+
+    <br>
+    <br>
+    <br>
+
+    <div style="background-color: black;">
+        <X3D width = "600px" height = "400px" showUI = "true">
+            <Scene>
+                <Viewpoint position="0.5 0.5 3" description="Main View"></Viewpoint>
+                <SpotLight DEF="Lamp" on="true" color="1 1 1" intensity="1" location="0 6 0" direction="0 -1 0" beamWidth="0.05" cutOffAngle="0.78" radius="10"></SpotLight>
+                <transform translation="1 0 0">
+                    <transform translation="0 -0.5 0">
+                        <Shape>
+                            <Appearance>
+                                <Material diffuseColor="white" />
+                            </Appearance>
+                            <IndexedFaceSet coordIndex="0 1 2 3 -1" solid="true">
+                                <Coordinate point="-1 0 1, 1 0 1, 1 0 -1, -1 0 -1" />
+                            </IndexedFaceSet>
+                        </Shape>
+                    </transform>
+                    <shape>
+                        <appearance>
+                            <material diffuseColor="blue"></material>
+                        </appearance>
+                        <cone bottomRadius="0.2" height="1"></cone>
+                    </shape>                    
+                    <transform translation="0.5 -0.25 0">
+                        <shape>
+                            <appearance>
+                                <material diffuseColor="red"></material>
+                            </appearance>
+                            <box size="0.5 0.5 0.5"></box>
+                        </shape>
+                    </transform>
+                </transform>
+            </Scene>
+        </X3D>
+    </div>
+        
+
+</body>
+</html>
