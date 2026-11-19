@@ -1,0 +1,10 @@
+1.
+Somente o myCar.color que irá causar erros por ser Private.
+
+a)
+Somente o myElecCar.color que vai causar erro pois color é Private.
+
+2.
+
+d)
+A abordagem mais adequada seria usar a heredetariedade.
