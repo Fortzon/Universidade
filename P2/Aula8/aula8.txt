@@ -1,0 +1,13 @@
+1.
+(a) 
+"Erro: Não zero."
+"Instrução 'finally' executada"
+(b)
+"Estou satisfeito com o valor" 
+"Instrução 'finally' executada"
+(c) 
+"Entrada inválida."
+"Instrução 'finally' executada"
+
+2.
+
