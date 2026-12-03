@@ -1,0 +1,17 @@
+3.
+
+(+351)?\\s[92]\\d{2}\\s?\\d{3}\\s?\\d{3}
+ou
+(00351)?\\s[92]\\d{2}\\s?\\d{3}\\s?\\d{3}
+
+4.
+a) a
+b) bad
+c) objects
+
+5.
+a) Válida
+b) Válida
+c) Válida
+d) Inválida, pois à direita não é uma classe válida por falta de []
+e) Válida
