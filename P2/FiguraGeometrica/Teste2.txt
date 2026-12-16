@@ -1,0 +1,26 @@
+1.
+
+a)"class StA:Sr.(a)"
+b)"class StA:Sr.(a) João"
+c)"class StA:Sr.(a) Sr. João"
+d)"class StB:Sr.(a) Sra. Maria Fonseca"
+e)"class StB:Sr.(a) António Fernandes"
+f)null
+g)Sim, "Bad type" ao correr a linha 24 do main, sendo visivel, pois dá excepção na linha 12, produzindo o output na linha 16.
+h)
+Nenhum output, o programa termina de imediato.
+i)
+"Bad type"
+"class StA:Sr.(a)"
+"class StA:Sr.(a) João"
+"class StA:Sr.(a) Sr. João"
+"class StB:Sr.(a) Sra. Maria Fonseca"
+"class StB:Sr.(a) António Fernandes"
+null
+
+2.
+a)
+FiguraGeometrica - Classe abstrata
+Circulo - Estende FiguraGeometrica
+Quadrado - Estende FiguraGeometrica
+Triangulo - Estende FiguraGeometrica
